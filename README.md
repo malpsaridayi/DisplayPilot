@@ -86,7 +86,7 @@ Profiles, settings and logs live in `%LOCALAPPDATA%\DisplayPilot`. Nothing is up
 
 ## Status and limitations
 
-- Real-hardware behavior has been verified only on the author's own setup (several monitors plus an HDMI TV). Other hardware is untested.
+- The unit tests and the hardware tests (`DisplayPilot.Windows.Tests`, read and validate only) pass on the author's own setup (several monitors plus an HDMI TV), and no known issues are open. Other hardware is untested.
 - Whether a TV reacts to power or input changes cannot be detected; DisplayPilot only manages Windows' display configuration.
 - Translations were written with machine assistance and should be reviewed by native speakers.
 - Use at your own risk: changing display topology can leave screens blank. Learn the recovery hotkey before you experiment.

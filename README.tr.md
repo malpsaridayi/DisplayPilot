@@ -86,7 +86,7 @@ Profiller, ayarlar ve günlükler `%LOCALAPPDATA%\DisplayPilot` altında tutulur
 
 ## Durum ve sınırlamalar
 
-- Gerçek donanım davranışı yalnızca geliştiricinin kendi kurulumunda (birkaç monitör ve HDMI bağlı bir TV) doğrulanmıştır. Diğer donanımlar denenmemiştir.
+- Birim testleri ve donanım testleri (`DisplayPilot.Windows.Tests`, yalnızca okuma ve doğrulama) geliştiricinin kendi kurulumunda (birkaç monitör ve HDMI bağlı bir TV) geçmektedir; bilinen açık bir sorun yoktur. Diğer donanımlar denenmemiştir.
 - TV'nin güç veya giriş değişikliğine tepki verip vermediği algılanamaz; DisplayPilot yalnızca Windows'un ekran yapılandırmasını yönetir.
 - Çeviriler makine desteğiyle yazılmıştır; ana dili konuşanlarca gözden geçirilmelidir.
 - Kullanım sorumluluğu size aittir: ekran düzenini değiştirmek ekranların kararmasına yol açabilir. Denemeden önce kurtarma kısayolunu öğrenin.
