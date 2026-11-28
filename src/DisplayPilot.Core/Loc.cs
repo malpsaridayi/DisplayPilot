@@ -44,9 +44,27 @@ public static class Loc
     /// <summary>Olay tetiklemeden dili ayarlar (başlangıçta).</summary>
     public static void SetSilently(string code) => _current = IsSupported(code) ? code.ToLowerInvariant() : "en";
 
+    [ThreadStatic] private static string? _override;
+
+    /// <summary>
+    /// Bu iş parçacığında, <c>using</c> bloğu bitene kadar metinleri başka bir dilde üretir (ör. telefon için).
+    /// Yalnızca çağıran iş parçacığını etkiler; uygulamanın kendi dili değişmez.
+    /// </summary>
+    public static IDisposable Use(string? code)
+    {
+        string? previous = _override;
+        if (IsSupported(code)) _override = code!.ToLowerInvariant();
+        return new Scope(() => _override = previous);
+    }
+
+    private sealed class Scope(Action restore) : IDisposable
+    {
+        public void Dispose() => restore();
+    }
+
     public static string T(string key)
     {
-        if (Strings.Tables.TryGetValue(_current, out var table) && table.TryGetValue(key, out var value)) return value;
+        if (Strings.Tables.TryGetValue(_override ?? _current, out var table) && table.TryGetValue(key, out var value)) return value;
         if (Strings.Tables["en"].TryGetValue(key, out value)) return value;
         if (Strings.Tables["tr"].TryGetValue(key, out value)) return value;
         return key;

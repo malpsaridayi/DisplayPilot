@@ -1,4 +1,4 @@
-﻿# DisplayPilot 1.3.0 — kullanım
+﻿# DisplayPilot 1.4.0 — kullanım
 
 ## Kurulum
 
@@ -27,3 +27,17 @@ Uygulama hata, uyarı ve geri alma olaylarını kendiliğinden yalnızca bu bilg
 ## Windows ile başlatma ve çıkış
 
 **Ayarlar ve Kurtarma** bölümünde **Windows oturumunda otomatik başlat** seçilebilir. Başlangıçta uygulama tepside açılır; ekran profili kendiliğinden uygulanmaz. Pencerenin X düğmesi uygulamayı tepsiye gizler. Tamamen kapatmak için tepsi simgesi > **Çıkış** yolunu kullanın.
+
+## Telefondan kontrol (isteğe bağlı)
+
+**Ayarlar ve Kurtarma > Uzaktan kontrol** bölümünden açılır; varsayılan olarak kapalıdır. Açıkken DisplayPilot, yalnızca yerel ağdan (özel IP adresleri) gelen isteklere HTTPS ile cevap verir; internete açılmaz.
+
+1. **Telefon eşleştir** düğmesine basın; ekranda QR kod ve 3 dakika geçerli bir kod çıkar.
+2. Telefonun kamerasıyla QR kodu okutun, tarayıcıda açılan sayfada sertifika uyarısını bir kez kabul edin (bu bilgisayarın kendi sertifikasıdır) ve telefona bir ad verin.
+3. Bilgisayarda çıkan **Bu telefona izin verilsin mi?** penceresinde yalnızca kendi telefonunuza **İzin ver** deyin.
+
+Telefondan Çoklu Ekran, Konsol ve özel düzenlere geçebilir, durumu görebilir ve önceki düzene dönebilirsiniz. Açılış düzeni, profil silme veya ad değiştirme ve ekran eşleştirme yalnızca bilgisayardan yapılır. Telefon arayüzünün dilini sayfanın altındaki seçiciden değiştirebilirsiniz. Eşleşmiş telefonlar aynı bölümden tek tek kaldırılır. Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
+
+## Güncelleme
+
+Sol alttaki **sürüm numarasına** tıklayın. DisplayPilot yeni sürümü GitHub'dan denetler; varsa sorar, kurulum dosyasını indirir, yayınlanan SHA-256 değeriyle doğrular, sessizce kurar ve yeniden açılır. Profilleriniz ve ayarlarınız korunur. Uygulama kendiliğinden ağa çıkmaz; yalnızca bu düğmeye bastığınızda GitHub'a bağlanır.

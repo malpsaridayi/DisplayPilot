@@ -20,7 +20,7 @@ internal sealed class FakeHost : IRemoteHost
     public List<string> Logs = [];
     public string? LastApprovalName;
 
-    public Task<RemoteState> GetStateAsync() => Task.FromResult(new RemoteState(
+    public Task<RemoteState> GetStateAsync(string? language) => Task.FromResult(new RemoteState(
         false, "multi", "Multi-Screen", false, true, "1.4.0", "en", true, "mint",
         new Dictionary<string, string> { ["Accent"] = "#67E5C3" },
         [new RemoteDisplay("Left", "Model A", "Left", "DisplayPort", "2560 × 1440 / 165 Hz", "(0, 0)", true, true)],
@@ -229,5 +229,19 @@ public class ServerTests
         HttpStatusCode last = HttpStatusCode.OK;
         for (int i = 0; i < 14; i++) last = (await rig.Client.SendAsync(rig.Req(HttpMethod.Get, "/api/state", "bad-token-" + i))).StatusCode;
         Assert.AreEqual(HttpStatusCode.TooManyRequests, last);
+    }
+
+    [TestMethod]
+    public async Task LanguagesAndLocalizedStringsCanBeChosenPerRequest()
+    {
+        await using var rig = new Rig(); await rig.StartAsync();
+        var info = await rig.Client.GetFromJsonAsync<JsonElement>("/api/languages");
+        Assert.AreEqual(5, info.GetProperty("languages").GetArrayLength());
+        var tr = await rig.Client.GetFromJsonAsync<Dictionary<string, string>>("/api/strings?lang=tr");
+        var de = await rig.Client.GetFromJsonAsync<Dictionary<string, string>>("/api/strings?lang=de");
+        var bad = await rig.Client.GetFromJsonAsync<Dictionary<string, string>>("/api/strings?lang=xx");
+        Assert.AreEqual("Genel Bakış", tr!["nav_home"]);
+        Assert.AreEqual("Übersicht", de!["nav_home"]);
+        Assert.IsTrue(bad!.ContainsKey("nav_home"), "Geçersiz dilde bilgisayarın diline düşülür.");
     }
 }

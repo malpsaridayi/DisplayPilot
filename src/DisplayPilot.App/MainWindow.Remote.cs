@@ -21,8 +21,9 @@ public partial class MainWindow
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DisplayPilot");
 
     /// <summary>Telefona gösterilecek durum: masaüstündeki genel bakışın özeti.</summary>
-    internal RemoteState BuildRemoteState()
+    internal RemoteState BuildRemoteState(string? language = null)
     {
+        using var scope = Loc.Use(language); // düzen adları ve özetler telefonun diliyle üretilir
         var profiles = new List<RemoteProfile>();
         if (!_controller.NeedsSetup && _controller.Profiles.Count > 0)
         {

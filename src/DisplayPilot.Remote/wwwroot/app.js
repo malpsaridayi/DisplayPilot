@@ -12,6 +12,9 @@
     'TextSecondary', 'Accent', 'AccentDark', 'AccentSoft', 'Warning', 'Danger', 'DangerSoft', 'InputBackground', 'ScreenOffFill'];
 
   let strings = {};
+  let languages = [];
+  let pcLanguage = 'en';
+  let lang = safeGet('dp.lang') || '';
   let token = safeGet('dp.token');
   let state = null;
   let offline = false;
@@ -72,6 +75,19 @@
     try { const saved = JSON.parse(safeGet('dp.theme') || 'null'); if (saved) applyTheme(saved.colors, saved.isDark); } catch { /* yoksay */ }
   }
 
+  /* Dil seçici: seçim bu telefonda saklanır; boşsa bilgisayarın dili kullanılır. */
+  function langPicker() {
+    if (!languages.length) return null;
+    const select = h('select', { class: 'text lang', 'aria-label': t('lang_aut') },
+      languages.map(l => h('option', { value: l.code, selected: l.code === (lang || pcLanguage) }, l.name)));
+    select.addEventListener('change', async () => {
+      lang = select.value; safeSet('dp.lang', lang);
+      await loadStrings();
+      if (token) await refresh(); else renderPair(null);
+    });
+    return h('div', { class: 'langrow' }, h('span', { class: 'muted' }, t('lang_label')), select);
+  }
+
   function top(connected) {
     return h('div', { class: 'top' },
       h('img', { src: '/logo.png', alt: '' }),
@@ -120,6 +136,7 @@
       });
       children.push(h('p', { class: 'muted' }, t('m_pair_help')), h('label', { class: 'muted' }, t('m_pair_name')), input, button);
     }
+    children.push(langPicker());
     app.replaceChildren(h('div', {}, ...children));
   }
 
@@ -233,6 +250,7 @@
           d.isPrimary ? h('span', { class: 'badge pri' }, t('state_primary')) : null)))));
 
     parts.push(h('button', { class: 'btn danger block', onclick: recover }, t('m_recover')));
+    parts.push(langPicker());
     parts.push(h('div', { class: 'foot' }, h('button', { class: 'link', onclick: forget }, t('m_forget'))));
     app.replaceChildren(h('div', {}, ...parts));
   }
@@ -240,7 +258,7 @@
   async function refresh() {
     if (!token) return;
     try {
-      const r = await api('/api/state');
+      const r = await api('/api/state' + (lang ? '?lang=' + encodeURIComponent(lang) : ''));
       if (r.status === 401) return logoutLocal(t('m_session_expired'));
       if (!r.ok) throw new Error(String(r.status));
       state = await r.json();
@@ -259,7 +277,10 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && token) refresh(); });
 
   async function loadStrings() {
-    try { strings = await (await fetch('/api/strings', { cache: 'no-store' })).json(); } catch { strings = {}; }
+    try { strings = await (await fetch('/api/strings' + (lang ? '?lang=' + encodeURIComponent(lang) : ''), { cache: 'no-store' })).json(); } catch { strings = {}; }
+    if (!languages.length) {
+      try { const l = await (await fetch('/api/languages', { cache: 'no-store' })).json(); languages = l.languages; pcLanguage = l.current; } catch { /* yoksay */ }
+    }
   }
 
   async function start() {

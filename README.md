@@ -31,7 +31,9 @@ The executables are not code-signed, so Windows SmartScreen may warn on first ru
 - **Audio** – switching to Console selects the TV's audio output; switching back restores the previous one.
 - **Tray menu** – a themed pop-up with the current layout and one-click switching.
 - **Appearance** – light, dark or follow-Windows themes, six accent palettes, and five languages (Türkçe, English, Deutsch, Français, Español), all switchable at runtime.
-- **Private by design** – no network access. Errors, warnings and recoveries are logged locally and pruned after 30 days.
+- **Phone remote control (optional)** – switch layouts from your phone on the same network; off by default, local network only, QR pairing with approval on the PC.
+- **In-app updates** – click the version number to check GitHub for a newer release; the installer is verified (SHA-256) before it runs.
+- **Private by design** – no network access unless you ask for it: the optional remote control and the update check when you click the version. Errors, warnings and recoveries are logged locally and pruned after 30 days.
 
 <table>
   <tr>
@@ -53,6 +55,21 @@ The executables are not code-signed, so Windows SmartScreen may warn on first ru
 </table>
 
 Device model names in the screenshots are blurred.
+
+## Control it from your phone
+
+Turn on **Remote control** in *Settings & Recovery*, scan the QR code with your phone's camera and approve the phone on the PC. The mobile page mirrors the app's theme and palette, and the phone can pick its own language.
+
+<p align="center"><img src="docs/images/phone-overview.jpg" alt="Mobile page" width="280"></p>
+
+- Off by default. Served over HTTPS on your local network only (private addresses); nothing is exposed to the internet.
+- Pairing needs a one-time code (valid for 3 minutes) **and** your approval on the PC. Each phone gets its own key that you can remove at any time.
+- A phone can switch layouts and restore the previous one. It cannot change the startup layout, delete or rename profiles, or pair displays.
+- The page uses this PC's own self-signed certificate, so the phone's browser asks you to accept it once. Windows Firewall may ask for permission the first time; allow private networks.
+
+## Updates
+
+Click the version number at the bottom left. DisplayPilot checks GitHub for a newer release, asks, downloads the installer, verifies its SHA-256 against the value published with the release, installs it silently and restarts. Your profiles and settings are kept. It only contacts GitHub when you click.
 
 ## Requirements
 
@@ -81,13 +98,14 @@ To create the release packages (portable and framework-dependent) use `packaging
 | `src/DisplayPilot.Core` | Models, identity matching, profile store, localization |
 | `src/DisplayPilot.Windows` | Windows display configuration (CCD) interop, transitions, rollback |
 | `src/DisplayPilot.Integrations` | Audio endpoints |
+| `src/DisplayPilot.Remote` | Optional phone remote control: HTTPS server, pairing, mobile web page |
 | `src/DisplayPilot.App` | WPF user interface |
 | `src/DisplayPilot.Recovery` | Independent recovery tool |
 | `tests/` | Unit tests |
 
 ## Data and privacy
 
-Profiles, settings and logs live in `%LOCALAPPDATA%\DisplayPilot`. Nothing is uploaded. Profiles contain your displays' device paths and are never part of this repository.
+Profiles, settings, paired-phone keys (stored as hashes) and logs live in `%LOCALAPPDATA%\DisplayPilot`. Nothing is uploaded; the only outgoing request is the update check you trigger yourself. Profiles contain your displays' device paths and are never part of this repository.
 
 ## Status and limitations
 

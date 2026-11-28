@@ -60,7 +60,7 @@ internal sealed class RemoteService : IAsyncDisposable
 /// <summary>Sunucunun masaüstü uygulamasından istediği işlemleri ana pencereye (UI iş parçacığında) yönlendirir.</summary>
 internal sealed class RemoteHostAdapter(MainWindow window) : IRemoteHost
 {
-    public Task<RemoteState> GetStateAsync() => window.Dispatcher.InvokeAsync(window.BuildRemoteState).Task;
+    public Task<RemoteState> GetStateAsync(string? language) => window.Dispatcher.InvokeAsync(() => window.BuildRemoteState(language)).Task;
 
     public async Task<RemoteApplyResult> ApplyAsync(string profileId, CancellationToken cancellationToken) =>
         await await window.Dispatcher.InvokeAsync(() => window.RemoteApplyAsync(profileId));

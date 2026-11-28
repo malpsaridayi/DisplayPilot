@@ -22,7 +22,8 @@ public sealed record RemoteApplyResult(bool Success, string Kind, string Heading
 /// <summary>Sunucunun masaüstü uygulamasından beklediği işlemler. Tüm çağrılar UI iş parçacığına yönlendirilir.</summary>
 public interface IRemoteHost
 {
-    Task<RemoteState> GetStateAsync();
+    /// <param name="language">Telefonun seçtiği dil kodu; boşsa bilgisayarın dili.</param>
+    Task<RemoteState> GetStateAsync(string? language);
 
     /// <summary>Düzeni, yerel arayüzdeki ile aynı güvenli geçiş yoluyla uygular (ön doğrulama, doğrulama, geri alma).</summary>
     Task<RemoteApplyResult> ApplyAsync(string profileId, CancellationToken cancellationToken);

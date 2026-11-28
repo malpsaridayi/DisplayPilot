@@ -53,9 +53,9 @@ h2 { font-size: 17px; font-weight: 600; margin: 18px 2px 10px; }
 .btn[disabled] { opacity: .5; }
 .row { display: flex; gap: 10px; }
 .row .btn { flex: 1; }
-input.text { width: 100%; min-height: 48px; border-radius: 12px; padding: 10px 14px; font: inherit; color: var(--TextPrimary);
+input.text, select.text { width: 100%; min-height: 48px; border-radius: 12px; padding: 10px 14px; font: inherit; color: var(--TextPrimary);
   background: var(--InputBackground); border: 1px solid var(--ControlStroke); margin: 8px 0 14px; }
-input.text:focus { outline: 2px solid var(--Accent); outline-offset: 1px; }
+input.text:focus, select.text:focus { outline: 2px solid var(--Accent); outline-offset: 1px; }
 .muted { color: var(--TextSecondary); font-size: 14px; }
 .status { display: flex; gap: 12px; align-items: flex-start; }
 .status .bar { width: 4px; align-self: stretch; border-radius: 2px; background: var(--Accent); flex: none; }
@@ -75,4 +75,7 @@ input.text:focus { outline: 2px solid var(--Accent); outline-offset: 1px; }
 .center { text-align: center; padding-top: 12vh; }
 .center img { height: 72px; margin-bottom: 14px; }
 .foot { text-align: center; margin-top: 22px; }
+.langrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+.langrow select.text { width: auto; min-width: 150px; margin: 0; }
+.langrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
 .link { background: none; border: 0; color: var(--TextSecondary); text-decoration: underline; font: inherit; padding: 10px; cursor: pointer; }

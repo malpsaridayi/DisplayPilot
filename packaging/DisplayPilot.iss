@@ -59,6 +59,15 @@ Name: "{autodesktop}\DisplayPilot"; Filename: "{app}\DisplayPilot.App.exe"; Task
 [Run]
 Filename: "{app}\DisplayPilot.App.exe"; Description: "{cm:LaunchProgram,DisplayPilot}"; Flags: nowait postinstall skipifsilent
 
+; Uygulama içi güncelleme sessiz kurulum sonunda DisplayPilot'u yeniden açar (/RELAUNCH=1).
+Filename: "{app}\DisplayPilot.App.exe"; Flags: nowait; Check: ShouldRelaunch
+
 [UninstallDelete]
 ; Uygulamanın "Windows ile başlat" ayarının oluşturduğu kısayol. Profiller ve ayarlar (%LOCALAPPDATA%\DisplayPilot) korunur.
 Type: files; Name: "{userstartup}\DisplayPilot Auto Start.lnk"
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;

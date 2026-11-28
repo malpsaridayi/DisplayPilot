@@ -31,7 +31,9 @@ Uygulama kod imzalı olmadığından Windows SmartScreen ilk çalıştırmada uy
 - **Ses** – Konsol'a geçince TV'nin ses çıkışı seçilir; geri dönünce önceki çıkış geri gelir.
 - **Tepsi menüsü** – o anki düzeni gösteren ve tek tıkla geçiş sağlayan temalı açılır kart.
 - **Görünüm** – açık, koyu veya Windows'u izleyen tema, altı vurgu paleti ve beş dil (Türkçe, English, Deutsch, Français, Español); hepsi çalışırken değiştirilebilir.
-- **Gizlilik** – ağ erişimi yoktur. Hatalar, uyarılar ve geri almalar yalnızca bu bilgisayara kaydedilir; 30 günden eskiler silinir.
+- **Telefondan kontrol (isteğe bağlı)** – aynı ağdaki telefonunuzdan düzen değiştirin; varsayılan olarak kapalı, yalnızca yerel ağ, QR ile eşleşme ve bilgisayarda onay.
+- **Uygulama içi güncelleme** – sürüm numarasına tıklayınca GitHub'da yeni sürüm denetlenir; kurulum dosyası çalıştırılmadan önce (SHA-256) doğrulanır.
+- **Gizlilik** – siz istemedikçe ağa çıkılmaz: isteğe bağlı uzaktan kontrol ve sürüme tıklayınca yapılan güncelleme denetimi. Hatalar, uyarılar ve geri almalar yalnızca bu bilgisayara kaydedilir; 30 günden eskiler silinir.
 
 <table>
   <tr>
@@ -53,6 +55,21 @@ Uygulama kod imzalı olmadığından Windows SmartScreen ilk çalıştırmada uy
 </table>
 
 Ekran görüntülerindeki cihaz model adları bulanıklaştırılmıştır. Arayüz İngilizce gösterilmiştir.
+
+## Telefondan kontrol
+
+*Ayarlar ve Kurtarma* bölümünde **Uzaktan kontrol**'ü açın, telefonunuzun kamerasıyla QR kodu okutun ve telefonu bilgisayarda onaylayın. Mobil sayfa uygulamanın tema ve paletini yansıtır; telefon kendi dilini seçebilir.
+
+<p align="center"><img src="docs/images/phone-overview.jpg" alt="Mobil sayfa" width="280"></p>
+
+- Varsayılan olarak kapalıdır. Yalnızca yerel ağda (özel adresler) HTTPS ile sunulur; internete hiçbir şey açılmaz.
+- Eşleşme için tek kullanımlık kod (3 dakika geçerli) **ve** bilgisayarda onayınız gerekir. Her telefonun kendi anahtarı vardır ve istediğiniz zaman kaldırılabilir.
+- Telefon düzen değiştirebilir ve önceki düzene dönebilir; açılış düzenini değiştiremez, profil silemez veya adlandıramaz, ekran eşleştiremez.
+- Sayfa bu bilgisayarın kendi imzalı sertifikasını kullanır; telefonun tarayıcısı bir kez kabul etmenizi ister. Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
+
+## Güncelleme
+
+Sol alttaki sürüm numarasına tıklayın. DisplayPilot GitHub'da yeni sürüm arar, sorar, kurulum dosyasını indirir, sürümle birlikte yayınlanan SHA-256 değeriyle doğrular, sessizce kurar ve yeniden açılır. Profilleriniz ve ayarlarınız korunur. Yalnızca siz tıkladığınızda GitHub'a bağlanır.
 
 ## Gereksinimler
 
@@ -81,13 +98,14 @@ Sürüm paketlerini (taşınabilir ve framework bağımlı) oluşturmak için `p
 | `src/DisplayPilot.Core` | Modeller, kimlik eşleme, profil deposu, yerelleştirme |
 | `src/DisplayPilot.Windows` | Windows ekran yapılandırması (CCD) arayüzü, geçiş ve geri alma |
 | `src/DisplayPilot.Integrations` | Ses uç noktaları |
+| `src/DisplayPilot.Remote` | İsteğe bağlı telefondan kontrol: HTTPS sunucusu, eşleşme, mobil web sayfası |
 | `src/DisplayPilot.App` | WPF arayüzü |
 | `src/DisplayPilot.Recovery` | Bağımsız kurtarma aracı |
 | `tests/` | Birim testleri |
 
 ## Veri ve gizlilik
 
-Profiller, ayarlar ve günlükler `%LOCALAPPDATA%\DisplayPilot` altında tutulur. Hiçbir şey yüklenmez. Profiller ekranlarınızın cihaz yollarını içerir ve bu depoya girmez.
+Profiller, ayarlar, eşleşmiş telefonların anahtarları (özet olarak) ve günlükler `%LOCALAPPDATA%\DisplayPilot` altında tutulur. Hiçbir şey yüklenmez; dışarı giden tek istek, sizin başlattığınız güncelleme denetimidir. Profiller ekranlarınızın cihaz yollarını içerir ve bu depoya girmez.
 
 ## Durum ve sınırlamalar
 

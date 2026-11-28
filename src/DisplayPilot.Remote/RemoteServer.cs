@@ -147,7 +147,8 @@ public sealed class RemoteServer : IAsyncDisposable
         }
 
         // 3) Herkese açık: dil metinleri ve tema renkleri (eşleşme ekranı bunlarla çizilir)
-        app.MapGet("/api/strings", () => Results.Json(CurrentStrings(), Json));
+        app.MapGet("/api/strings", (HttpContext ctx) => Results.Json(StringsFor(ctx.Request.Query["lang"].ToString()), Json));
+        app.MapGet("/api/languages", () => Results.Json(new { current = Loc.Current, languages = Loc.Languages.Select(x => new { code = x.Code, name = x.NativeName }) }, Json));
         app.MapGet("/api/hello", () => Results.Json(new { app = "DisplayPilot", language = Loc.Current }, Json));
 
         // 4) Eşleşme: tek kullanımlık kod + bilgisayarda onay
@@ -186,7 +187,7 @@ public sealed class RemoteServer : IAsyncDisposable
             Authorize(ctx) is { } d ? Results.Json(new { deviceId = d.Id, deviceName = d.Name }, Json) : Results.Unauthorized());
 
         app.MapGet("/api/state", async (HttpContext ctx) =>
-            Authorize(ctx) is null ? Results.Unauthorized() : Results.Json(await _host.GetStateAsync(), Json));
+            Authorize(ctx) is null ? Results.Unauthorized() : Results.Json(await _host.GetStateAsync(ValidLanguage(ctx.Request.Query["lang"].ToString())), Json));
 
         app.MapPost("/api/apply", async (ApplyRequest request, HttpContext ctx) =>
         {
@@ -265,10 +266,13 @@ public sealed class RemoteServer : IAsyncDisposable
         return stream is null ? Results.NotFound() : Results.Stream(stream, contentType);
     }
 
-    private static IReadOnlyDictionary<string, string> CurrentStrings()
+    private static string? ValidLanguage(string? code) => Loc.IsSupported(code) ? code!.ToLowerInvariant() : null;
+
+    private static IReadOnlyDictionary<string, string> StringsFor(string? code)
     {
+        string language = ValidLanguage(code) ?? Loc.Current;
         var result = new Dictionary<string, string>(Strings.Tables["en"]);
-        foreach (var (key, value) in Strings.Tables[Loc.Current]) result[key] = value;
+        foreach (var (key, value) in Strings.Tables[language]) result[key] = value;
         return result;
     }
 }
