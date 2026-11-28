@@ -16,3 +16,5 @@ local-private/
 profiles.json
 *.before-upgrade.bak
 *.before-setup.bak
+# Yerel araç ayarları
+.claude/
