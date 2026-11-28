@@ -1,4 +1,4 @@
-﻿# DisplayPilot 1.2.0 — kullanım
+﻿# DisplayPilot 1.3.0 — kullanım
 
 ## Kurulum
 

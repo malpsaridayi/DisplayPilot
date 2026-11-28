@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)] [string] $DotnetPath,
     [string] $OutputRoot
 )
@@ -32,7 +32,9 @@ foreach ($entry in @(
     foreach ($project in @($appPath, $recoveryPath)) {
         & $DotnetPath publish $project -c Release -r win-x64 `
             --self-contained $entry.SelfContained `
-            "-p:PublishSingleFile=$($entry.SingleFile)" -o $entry.Directory
+            "-p:PublishSingleFile=$($entry.SingleFile)" `
+            -p:DebugType=none -p:DebugSymbols=false "-p:PathMap=$projectRoot=C:\src\DisplayPilot" `
+            -o $entry.Directory
         if ($LASTEXITCODE -ne 0) { throw "Paketleme başarısız: $project" }
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install-DisplayPilot.ps1') -Destination $entry.Directory
