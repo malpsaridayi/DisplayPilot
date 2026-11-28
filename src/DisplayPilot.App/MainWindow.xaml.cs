@@ -105,6 +105,13 @@ public partial class MainWindow : Window
             RefreshDisplays();
             _refreshTimer.Start();
             _ = ApplyRemoteSettingAsync();
+            if (UpdateService.TakeCompletedUpdate() is { } updated)
+            {
+                LocalEventLog.Write("update-complete", updated.ToString(3));
+                SetStatus(UiStatusCatalog.Success(Loc.T("update_done_h"), Loc.F("update_done_m", updated)), true);
+                if (!IsVisible) Open();
+                new UpdateWindow(this, updated).ShowDialog();
+            }
         }
         catch (Exception ex)
         {

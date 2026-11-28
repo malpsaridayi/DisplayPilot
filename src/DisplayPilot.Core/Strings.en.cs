@@ -346,5 +346,7 @@ public static partial class Strings
         ["m_fullscreen_exit"] = "Exit full screen",
         ["m_cert_link"] = "Install as an app: download this PC's certificate",
         ["m_cert_help"] = "Android: open the file, Settings → Security → Install a certificate → choose “CA certificate” (not “VPN & app user certificate”, which asks for a private key). Then restart the browser and choose “Install app” in its menu.",
+        ["update_done_h"] = "Update complete",
+        ["update_done_m"] = "DisplayPilot was updated to version {0}. Your profiles and settings were kept.",
     };
 }

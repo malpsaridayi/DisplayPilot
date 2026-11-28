@@ -26,6 +26,14 @@ internal partial class UpdateWindow : Window
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; _secondary(); } };
     }
 
+    /// <summary>Güncelleme sonrası ilk açılışta "tamamlandı" bildirimini gösterir (ağa çıkmaz).</summary>
+    internal UpdateWindow(Window owner, Version completed) : this(owner, () => false)
+    {
+        _completed = completed;
+    }
+
+    private readonly Version? _completed;
+
     /// <summary>Kurulum başlatıldıysa true; çağıran uygulamayı kapatmalıdır.</summary>
     internal bool InstallStarted { get; private set; }
 
@@ -50,6 +58,11 @@ internal partial class UpdateWindow : Window
 
     private async Task CheckAsync()
     {
+        if (_completed is not null)
+        {
+            Show(Loc.T("update_done_h"), Loc.F("update_done_m", _completed), Loc.T("remote_pair_close"), Close, null, Close);
+            return;
+        }
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         Show(Loc.T("update_title"), Loc.T("update_checking"), null, () => { }, Loc.T("cancel"), Close, bar: true, indeterminate: true);
@@ -113,7 +126,7 @@ internal partial class UpdateWindow : Window
             Progress.IsIndeterminate = true;
             SecondaryButton.Visibility = Visibility.Collapsed;
             LocalEventLog.Write("update-install", $"{info.Current} → {info.Latest}");
-            UpdateService.LaunchInstaller(path);
+            UpdateService.LaunchInstaller(path, info.Latest);
             InstallStarted = true;
             await Task.Delay(400);
             Close();

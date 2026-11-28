@@ -346,5 +346,7 @@ public static partial class Strings
         ["m_fullscreen_exit"] = "Vollbild beenden",
         ["m_cert_link"] = "Als App installieren: Zertifikat dieses PCs herunterladen",
         ["m_cert_help"] = "Android: Datei öffnen, Einstellungen → Sicherheit → Zertifikat installieren → „CA-Zertifikat“ wählen (nicht „VPN- und App-Nutzerzertifikat“, das verlangt einen privaten Schlüssel). Browser neu starten und im Menü „App installieren“ wählen.",
+        ["update_done_h"] = "Update abgeschlossen",
+        ["update_done_m"] = "DisplayPilot wurde auf Version {0} aktualisiert. Profile und Einstellungen blieben erhalten.",
     };
 }

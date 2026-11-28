@@ -346,5 +346,7 @@ public static partial class Strings
         ["m_fullscreen_exit"] = "Tam ekrandan çık",
         ["m_cert_link"] = "Uygulama gibi yükle: bu bilgisayarın sertifikasını indir",
         ["m_cert_help"] = "Android: dosyayı açın, Ayarlar → Güvenlik → Sertifika yükle → “CA sertifikası” seçin (“VPN ve uygulama kullanıcı sertifikası” değil; o özel anahtar ister). Sonra tarayıcıyı kapatıp açın ve menüden “Uygulamayı yükle”yi seçin.",
+        ["update_done_h"] = "Güncelleme tamamlandı",
+        ["update_done_m"] = "DisplayPilot {0} sürümüne güncellendi. Profilleriniz ve ayarlarınız korundu.",
     };
 }

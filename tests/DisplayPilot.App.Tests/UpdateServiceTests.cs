@@ -14,6 +14,30 @@ public class UpdateServiceTests
         });
 
     [TestMethod]
+    public void CompletionMarkerIsReportedOnceAndOnlyWhenVersionReached()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "dp-marker-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        Environment.SetEnvironmentVariable("DISPLAYPILOT_DATA_DIR", dir);
+        try
+        {
+            var current = UpdateService.CurrentVersion();
+            File.WriteAllText(Path.Combine(dir, "update-pending.txt"), current.ToString(3));
+            Assert.AreEqual(current, UpdateService.TakeCompletedUpdate());
+            Assert.IsNull(UpdateService.TakeCompletedUpdate(), "işaret yalnızca bir kez okunmalı");
+
+            File.WriteAllText(Path.Combine(dir, "update-pending.txt"), new Version(current.Major + 1, 0, 0).ToString(3));
+            Assert.IsNull(UpdateService.TakeCompletedUpdate(), "sürüm hâlâ eskiyse bildirim gösterilmemeli");
+            Assert.IsFalse(File.Exists(Path.Combine(dir, "update-pending.txt")));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DISPLAYPILOT_DATA_DIR", null);
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [TestMethod]
     public void NewerReleaseWithDigestIsOffered()
     {
         var result = UpdateService.Parse(Release("v1.4.0", digest: "sha256:" + Hash), new Version(1, 3, 0));

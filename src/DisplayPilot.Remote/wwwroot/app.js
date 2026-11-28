@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  window.__dpStarted = true;
   const app = document.getElementById('app');
   const NS = 'http://www.w3.org/2000/svg';
   const ICONS = {
@@ -314,12 +315,32 @@
   function stopPolling() { if (timer) { clearInterval(timer); timer = null; } }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && token) refresh(); });
 
+  // Ağ isteği takılırsa sayfa boş kalmasın: zaman aşımı ile vazgeçilir.
+  function fetchTimeout(url, ms) {
+    const ctl = new AbortController();
+    const id = setTimeout(() => ctl.abort(), ms || 8000);
+    return fetch(url, { cache: 'no-store', signal: ctl.signal }).finally(() => clearTimeout(id));
+  }
+
   async function loadStrings() {
-    try { strings = await (await fetch('/api/strings' + (lang ? '?lang=' + encodeURIComponent(lang) : ''), { cache: 'no-store' })).json(); } catch { strings = {}; }
+    try { strings = await (await fetchTimeout('/api/strings' + (lang ? '?lang=' + encodeURIComponent(lang) : ''))).json(); } catch { strings = {}; }
     if (!languages.length) {
-      try { const l = await (await fetch('/api/languages', { cache: 'no-store' })).json(); languages = l.languages; pcLanguage = l.current; } catch { /* yoksay */ }
+      try { const l = await (await fetchTimeout('/api/languages')).json(); languages = l.languages; pcLanguage = l.current; } catch { /* yoksay */ }
     }
   }
+
+  // Beklenmedik bir hata olursa boş sayfa yerine okunabilir bir ileti ve "Yeniden dene" düğmesi gösterilir.
+  function showFatal(err) {
+    try {
+      const msg = String((err && (err.message || err.reason && err.reason.message)) || err || 'error').slice(0, 200);
+      app.replaceChildren(h('div', { class: 'center' }, h('img', { src: '/logo.png', alt: '' }), h('h1', {}, 'DisplayPilot'),
+        h('p', { class: 'muted' }, msg),
+        h('button', { class: 'btn primary', onclick: () => (window.__dpResetStale ? window.__dpResetStale(() => location.reload()) : location.reload()) }, 'Reload')));
+    } catch { /* yoksay */ }
+  }
+  const stillLoading = () => !!app.querySelector('.spin');
+  window.addEventListener('error', e => { if (stillLoading()) showFatal(e.error || e.message); });
+  window.addEventListener('unhandledrejection', e => { if (stillLoading()) showFatal(e.reason); });
 
   async function start() {
     await loadStrings();
@@ -329,8 +350,15 @@
   }
 
   // Hizmet çalışanı yalnızca güvenli bağlamda (güvenilen sertifika) kaydolur; yüklenebilir uygulama için gereklidir.
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => { });
+  // Sayfa çizildikten sonra kaydolur; hiçbir hata ilk ekranı etkilemez.
+  window.addEventListener('load', () => {
+    try {
+      if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => { });
+    } catch { /* yoksay */ }
+  });
 
   restoreTheme();
-  start();
+  // Ağ yanıtı beklenirken bile ekran boş kalmasın.
+  app.replaceChildren(h('div', { class: 'center' }, h('img', { src: '/logo.png', alt: '' }), h('div', { class: 'spin' })));
+  start().catch(showFatal);
 })();

@@ -171,10 +171,44 @@ internal static class UpdateService
     /// Kurulumu uygulama kapandıktan hemen sonra sessizce başlatır ve bitince DisplayPilot'u yeniden açar.
     /// Çağıran, bu çağrıdan sonra uygulamayı kapatmalıdır.
     /// </summary>
-    internal static void LaunchInstaller(string setupPath)
+    internal static void LaunchInstaller(string setupPath, Version? target = null)
     {
+        if (target is not null) WriteCompletionMarker(target);
         string extra = Environment.GetEnvironmentVariable("DISPLAYPILOT_UPDATE_ARGS") ?? "";
-        string args = $"/d /c ping -n 4 127.0.0.1 >nul & start \"\" \"{setupPath}\" /SILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH=1 {extra}";
+        // /VERYSILENT: kurulum penceresi hiç görünmez; bitince uygulama yeniden açılır (/RELAUNCH=1).
+        string args = $"/d /c ping -n 4 127.0.0.1 >nul & start \"\" \"{setupPath}\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH=1 {extra}";
         Process.Start(new ProcessStartInfo("cmd.exe", args) { CreateNoWindow = true, UseShellExecute = false });
+    }
+
+    private static string MarkerPath => Path.Combine(
+        Environment.GetEnvironmentVariable("DISPLAYPILOT_DATA_DIR") is { Length: > 0 } custom
+            ? custom
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DisplayPilot"),
+        "update-pending.txt");
+
+    private static void WriteCompletionMarker(Version target)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(MarkerPath)!);
+            File.WriteAllText(MarkerPath, target.ToString(3));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* bildirim gösterilmez, güncelleme yine de çalışır */ }
+    }
+
+    /// <summary>
+    /// Önceki çalıştırmada başlatılan güncelleme bu sürümde tamamlandıysa sürümü döner ve işareti siler.
+    /// Sürüm hâlâ eskiyse (kurulum başarısız oldu) işareti siler ve null döner.
+    /// </summary>
+    internal static Version? TakeCompletedUpdate()
+    {
+        try
+        {
+            if (!File.Exists(MarkerPath)) return null;
+            string text = File.ReadAllText(MarkerPath).Trim();
+            File.Delete(MarkerPath);
+            return Version.TryParse(text, out var target) && CurrentVersion() >= target ? target : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 }
