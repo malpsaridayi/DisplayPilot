@@ -1,0 +1,94 @@
+﻿<Window x:Class="DisplayPilot.App.SetupWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:DisplayPilot.App"
+        Title="{l:Loc pair_button}" Width="800" MinWidth="700" SizeToContent="Height" MaxHeight="760"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Icon="/DisplayPilot.App;component/Assets/DisplayPilot.ico"
+        Background="{DynamicResource AppBackground}" Foreground="{DynamicResource TextPrimary}" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+        <DataTemplate x:Key="RoleItem"><TextBlock Text="{Binding}" TextWrapping="NoWrap"/></DataTemplate>
+    </Window.Resources>
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+            CornerRadius="16" Margin="18" Padding="24,22,24,22">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="TitleText" Text="{l:Loc pair_button}" Style="{StaticResource SectionHeading}" FontSize="22" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="{l:Loc setup_desc}"
+                           Style="{StaticResource MutedText}" Margin="0,10,0,14"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="360">
+                <ItemsControl x:Name="Rows" Focusable="False" AutomationProperties.Name="{l:Loc aut_setup_rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                                    CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="44"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/><ColumnDefinition Width="170"/><ColumnDefinition Width="150"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding IsIncluded, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                              AutomationProperties.Name="{Binding AutoUse}" MinHeight="0"/>
+                                    <Border Grid.Column="1" Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Surface}"
+                                            BorderBrush="{DynamicResource Stroke}" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Number}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Model}" FontSize="14" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" FontSize="12" TextWrapping="NoWrap"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="3" Text="{Binding StateText}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBox Grid.Column="4" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MinHeight="38" Margin="0,0,10,0"
+                                             AutomationProperties.Name="{Binding AutoName}"/>
+                                    <ComboBox Grid.Column="5" SelectedIndex="{Binding RoleIndex, Mode=TwoWay}" MinHeight="38" FontSize="14"
+                                              ItemsSource="{Binding RoleNames}" ItemTemplate="{StaticResource RoleItem}" AutomationProperties.Name="{Binding AutoRole}">
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <ItemsControl x:Name="Issues" Grid.Row="2" Focusable="False" Margin="0,6,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource IconGlyph}" Text="{Binding Glyph}" FontSize="16" Foreground="{Binding Brush}" VerticalAlignment="Top" Margin="0,1,0,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{DynamicResource TextSecondary}" FontSize="13" TextWrapping="Wrap"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Grid.Row="3" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,8,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Button x:Name="IdentifyButton" Content="{l:Loc identify}" Click="Identify_Click" MinWidth="110" AutomationProperties.Name="{l:Loc aut_setup_identify}"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button x:Name="CancelButton" Content="{l:Loc cancel}" Width="125" IsCancel="True" Margin="0,0,10,0" Click="Cancel_Click"/>
+                        <Button x:Name="SaveButton" Style="{StaticResource AccentButton}" MinWidth="170" Content="{l:Loc save}" Click="Save_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

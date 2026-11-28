@@ -1,0 +1,18 @@
+﻿# Derleme çıktıları
+bin/
+obj/
+publish/
+release/
+*.user
+.vs/
+
+# Düzenleme yedekleri
+*.bak
+*.bak[0-9]*
+*.tmp
+
+# Kişisel veriler: cihaz yolları ve UID'ler yayınlanmamalı
+local-private/
+profiles.json
+*.before-upgrade.bak
+*.before-setup.bak

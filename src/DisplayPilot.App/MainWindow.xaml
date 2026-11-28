@@ -1,0 +1,630 @@
+﻿<Window x:Class="DisplayPilot.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:DisplayPilot.App"
+        Title="DisplayPilot" Width="1100" Height="830" MinWidth="850" MinHeight="620"
+        Icon="/DisplayPilot.App;component/Assets/DisplayPilot.ico" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackground}" Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <DataTemplate x:Key="OverviewScreenTemplate">
+            <Border Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource Stroke}"
+                    BorderThickness="0,0,0,1" Padding="13,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.7*"/>
+                        <ColumnDefinition Width="0.95*"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="0.95*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource Stroke}" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Number}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding ModelText}" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Uid}" Style="{StaticResource MutedText}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding PositionLabel}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="3" Text="{Binding ConnectionText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="4" Text="{Binding ResolutionText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="5" Text="{Binding PositionText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="6" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding State}" FontSize="12" FontWeight="Bold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPrimary}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE735;" FontSize="12" Foreground="{DynamicResource Warning}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding PrimaryText}" Foreground="{DynamicResource Warning}" FontSize="12" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="OverviewScreenCompactTemplate">
+            <Border Background="{DynamicResource SurfaceRaised}" BorderBrush="{DynamicResource Stroke}"
+                    BorderThickness="0,0,0,1" Padding="13,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="44"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.8*"/>
+                        <ColumnDefinition Width="1.6*"/><ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource Stroke}" BorderThickness="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Number}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding ModelText}" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Uid}" Style="{StaticResource MutedText}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding PositionLabel}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Grid.Column="3" Text="{Binding ResolutionText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding State}" FontSize="12" FontWeight="Bold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPrimary}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE735;" FontSize="12" Foreground="{DynamicResource Warning}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding PrimaryText}" Foreground="{DynamicResource Warning}" FontSize="12" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="252"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,1,0">
+            <Grid Margin="15,24,15,18">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,32">
+                    <Image Source="/DisplayPilot.App;component/Assets/DisplayPilot-logo.png" Height="34" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                           AutomationProperties.Name="{l:Loc aut_tray_icon}"/>
+                    <TextBlock Text="DisplayPilot" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1">
+                    <Button x:Name="HomeNavButton" Style="{StaticResource NavButton}" Click="HomeNav_Click"
+                            AutomationProperties.Name="{l:Loc aut_nav_home}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE80F;"/>
+                            <TextBlock Text="{l:Loc nav_home}" TextWrapping="NoWrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ProfilesNavButton" Style="{StaticResource NavButton}" Click="ProfilesNav_Click"
+                            AutomationProperties.Name="{l:Loc aut_nav_profiles}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE7F4;"/>
+                            <TextBlock Text="{l:Loc nav_profiles}" TextWrapping="NoWrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SettingsNavButton" Style="{StaticResource NavButton}" Click="SettingsNav_Click"
+                            AutomationProperties.Name="{l:Loc aut_nav_settings}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource NavIcon}" Text="&#xE713;"/>
+                            <TextBlock Text="{l:Loc nav_settings}" TextWrapping="NoWrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <Border Grid.Row="3" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="4,14,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="VersionText" Text="" Style="{StaticResource MutedText}" FontSize="12" Opacity="0.8" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="LanguageBox" Grid.Column="1" Width="128" MinHeight="34" Height="34" FontSize="13" Padding="10,4"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center" SelectionChanged="Language_SelectionChanged"
+                                  AutomationProperties.Name="{l:Loc lang_aut}" ToolTip="{l:Loc lang_aut}"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="24,20,24,18">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="PageTitleText" Text="{l:Loc nav_home}" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="PageSubtitleText" Text="" Visibility="Collapsed" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <ScrollViewer x:Name="HomePage" AutomationProperties.Name="{l:Loc aut_home_content}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Padding="0,0,5,0">
+                    <StackPanel>
+                        <Border x:Name="SummaryCard" Style="{StaticResource PanelCard}" Padding="0,14" Margin="0,0,0,14">
+                            <UniformGrid x:Name="SummaryGrid" Columns="3" Margin="-1,0,-11,0" SizeChanged="ResponsiveGrid_SizeChanged">
+                                <!-- Çerçeve üç eşit parçaya bölünür; her parçada içerik ortalanır, sığmazsa küçülür. Kısa ayırıcılar yalnız geniş pencerede görünür. -->
+                                <Grid>
+                                    <Rectangle Width="1" Fill="{DynamicResource Stroke}" HorizontalAlignment="Right" Margin="0,6,-5.5,6" Visibility="Collapsed"/>
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE8A9;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,12,0"/>
+                                            <StackPanel><TextBlock Text="{l:Loc sum_layout}" Style="{StaticResource MutedText}" TextWrapping="NoWrap"/>
+                                                <TextBlock x:Name="ModeText" Text="{l:Loc sum_layout_reading}" FontSize="17" FontWeight="SemiBold" Margin="0,5,0,0" TextWrapping="NoWrap"/></StackPanel>
+                                        </StackPanel>
+                                    </Viewbox>
+                                </Grid>
+                                <Grid>
+                                    <Rectangle Width="1" Fill="{DynamicResource Stroke}" HorizontalAlignment="Right" Margin="0,6,-5.5,6" Visibility="Collapsed"/>
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,12,0"/>
+                                            <StackPanel><TextBlock Text="{l:Loc sum_displays}" Style="{StaticResource MutedText}" TextWrapping="NoWrap"/>
+                                                <TextBlock x:Name="CountText" Text="{l:Loc sum_reading}" FontSize="17" FontWeight="SemiBold" Margin="0,5,0,0" TextWrapping="NoWrap"/></StackPanel>
+                                        </StackPanel>
+                                    </Viewbox>
+                                </Grid>
+                                <Grid>
+                                    <Rectangle Width="1" Fill="{DynamicResource Stroke}" HorizontalAlignment="Right" Margin="0,6,-5.5,6" Visibility="Collapsed"/>
+                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE777;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,12,0"/>
+                                            <StackPanel><TextBlock Text="{l:Loc sum_recovery}" Style="{StaticResource MutedText}" TextWrapping="NoWrap"/>
+                                                <TextBlock x:Name="HomeHotkeyText" Text="Ctrl+Alt+Shift+F12" FontSize="17" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Accent}" Margin="0,5,0,0" TextWrapping="NoWrap"/></StackPanel>
+                                        </StackPanel>
+                                    </Viewbox>
+                                </Grid>
+                            </UniformGrid>
+                        </Border>
+                        <TextBlock Text="{l:Loc mode_heading}" Style="{StaticResource SectionHeading}" FontSize="17" Margin="2,2,0,10"/>
+                        <UniformGrid x:Name="ModeGrid" Columns="3" Margin="0,0,-10,2" SizeChanged="ResponsiveGrid_SizeChanged">
+                            <Button x:Name="DesktopButton" Style="{StaticResource ModeCard}" Height="96"
+                                    Margin="0,0,10,10" Click="Desktop_Click"
+                                    AutomationProperties.Name="{l:Loc mode_multi}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource ThreeScreensIcon}"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{l:Loc mode_multi}" Style="{StaticResource ModeTitle}"/>
+                                        <TextBlock x:Name="DesktopSubtitle" Text="" Style="{StaticResource ModeSubtitle}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ConsoleButton" Style="{StaticResource ModeCard}" Height="96"
+                                    Margin="0,0,10,10" Click="Console_Click" AutomationProperties.Name="{l:Loc mode_console}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource ModeIcon}" Text="&#xE7FC;"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{l:Loc mode_console}" Style="{StaticResource ModeTitle}"/>
+                                        <TextBlock x:Name="ConsoleSubtitle" Text="" Style="{StaticResource ModeSubtitle}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                            <Grid Height="96" Margin="0,0,10,10">
+                                <!-- Kart (tıklanınca seçili özel düzene geçer) ve liste kardeş öğelerdir; liste tıklaması karta ulaşmaz. -->
+                                <Button x:Name="QuickCustomApplyButton" Style="{StaticResource ModeCard}"
+                                        Click="QuickCustomApply_Click" AutomationProperties.Name="{l:Loc aut_custom_apply}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource ModeIcon}" Text="&#xE8FD;" FontSize="22" Width="30" Margin="0,0,8,0"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{l:Loc mode_custom}" Style="{StaticResource ModeTitle}"/>
+                                            <Border Width="132" Height="34" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                                <ComboBox x:Name="QuickCustomProfiles" Height="34" MinHeight="34" FontSize="13"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Top" Margin="53,46,46,0" Padding="8,4"
+                                          SelectionChanged="QuickCustomSelectionChanged" AutomationProperties.Name="{l:Loc aut_custom_select}"/>
+                                <TextBlock x:Name="QuickCustomEmptyText" Text="{l:Loc custom_none}" FontSize="13" IsHitTestVisible="False"
+                                           Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                           Margin="67,55,0,0" TextWrapping="NoWrap" Visibility="Collapsed"/>
+                            </Grid>
+                        </UniformGrid>
+                        <Border Style="{StaticResource PanelCard}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                                   VerticalAlignment="Center" Margin="0,5,14,0"/>
+                                        <TextBlock Text="{l:Loc displays_heading}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Button x:Name="IdentifyButton" Grid.Column="1" Content="{l:Loc identify}" Click="Identify_Click"
+                                            MinHeight="38" Padding="18,6" AutomationProperties.Name="{l:Loc aut_identify}"/>
+                                </Grid>
+                                <Border x:Name="TopologyHost" Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource Stroke}"
+                                        BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,14"
+                                        AutomationProperties.Name="{l:Loc aut_map}">
+                                    <Viewbox Stretch="Uniform" MaxHeight="78" HorizontalAlignment="Center">
+                                        <Canvas x:Name="TopologyCanvas"/>
+                                    </Viewbox>
+                                </Border>
+                                <Grid x:Name="OverviewHeaderWide" Margin="13,0,13,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.7*"/>
+                                        <ColumnDefinition Width="0.95*"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="0.95*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc col_display}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="2" Text="{l:Loc col_position}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="3" Text="{l:Loc col_connection}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="4" Text="{l:Loc col_resolution}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="5" Text="{l:Loc col_coords}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="6" Text="{l:Loc col_state}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                </Grid>
+                                <Grid x:Name="OverviewHeaderCompact" Margin="13,0,13,6" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.8*"/>
+                                        <ColumnDefinition Width="1.6*"/><ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc col_display}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="2" Text="{l:Loc col_position}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="3" Text="{l:Loc col_resolution}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="4" Text="{l:Loc col_state}" Style="{StaticResource MutedText}" FontSize="12" FontWeight="SemiBold"/>
+                                </Grid>
+                                <ItemsControl x:Name="OverviewCardsList" AutomationProperties.Name="{l:Loc aut_display_list}" SizeChanged="OverviewList_SizeChanged" ItemTemplate="{StaticResource OverviewScreenTemplate}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="ProfilesPage" AutomationProperties.Name="{l:Loc aut_profiles_content}" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Padding="0,0,5,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                               VerticalAlignment="Center" Margin="0,5,14,0"/>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc monsel_heading}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                                    <Button x:Name="MonitorApplyButton" Grid.Column="2" Style="{StaticResource AccentButton}" Content="{l:Loc monsel_apply}"
+                                            Click="MonitorApply_Click" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <ItemsControl x:Name="MonitorTiles" Focusable="False" Margin="0,0,0,10" HorizontalAlignment="Center"
+                                              AutomationProperties.Name="{l:Loc aut_monsel}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource MonitorTile}" Margin="0,0,6,6"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{Binding AutomationName}">
+                                                <StackPanel>
+                                                    <Border Style="{StaticResource TileScreen}" Width="{Binding ScreenWidth}"/>
+                                                    <Rectangle Width="10" Height="9" Fill="{DynamicResource BezelBrush}"/>
+                                                    <Rectangle Width="48" Height="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource BezelBrush}"/>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                                        <TextBlock Style="{StaticResource TileCheck}" Text="&#xE73E;"/>
+                                                        <TextBlock Style="{StaticResource TileLabel}" Text="{Binding Name}"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" FontSize="12"
+                                                               HorizontalAlignment="Center" TextWrapping="NoWrap"/>
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <WrapPanel HorizontalAlignment="Center">
+                                    <Border CornerRadius="10" BorderThickness="1" Padding="12,9" Margin="0,0,0,2" MinHeight="44">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource InputBackground}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, ElementName=MonitorSelectionMessage}" Value="Error">
+                                                        <Setter Property="Background" Value="{DynamicResource DangerSoft}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Danger}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Tag, ElementName=MonitorSelectionMessage}" Value="Warning">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Warning}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=MonitorSelectionMessage}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock FontSize="17" Margin="0,0,10,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource IconGlyph}">
+                                                        <Setter Property="Text" Value="&#xE946;"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Tag, ElementName=MonitorSelectionMessage}" Value="Error">
+                                                                <Setter Property="Text" Value="&#xE783;"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Tag, ElementName=MonitorSelectionMessage}" Value="Warning">
+                                                                <Setter Property="Text" Value="&#xE7BA;"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource Warning}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock x:Name="MonitorSelectionMessage" Text="" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE8FD;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                               VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{l:Loc prof_heading}" Style="{StaticResource SectionHeading}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel>
+                                    <StackPanel Width="340" Margin="0,0,24,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE74E;" FontSize="17" Margin="0,0,9,0"/>
+                                            <TextBlock Text="{l:Loc prof_save_heading}" FontSize="14" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBox x:Name="CustomName" AutomationProperties.Name="{l:Loc aut_prof_newname}" Margin="0,0,8,0">
+                                                <TextBox.Style>
+                                                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Tag, ElementName=CustomNameMessage}" Value="Error">
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Danger}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBox.Style>
+                                            </TextBox>
+                                            <Button x:Name="SaveCustomButton" Grid.Column="1" Content="{l:Loc prof_save_heading}" Click="SaveCustom_Click"/>
+                                        </Grid>
+                                        <TextBlock x:Name="CustomNameMessage" Text="" Margin="2,8,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                                    <Style.Triggers>
+                                                        <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                                        <Trigger Property="Tag" Value="Error"><Setter Property="Foreground" Value="{DynamicResource Danger}"/></Trigger>
+                                                        <Trigger Property="Tag" Value="Success"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Width="340" Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE8FD;" FontSize="17" Margin="0,0,9,0"/>
+                                            <TextBlock Text="{l:Loc prof_saved_heading}" FontSize="14" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <Grid>
+                                            <ComboBox x:Name="CustomProfiles" SelectionChanged="CustomSelectionChanged"
+                                                      AutomationProperties.Name="{l:Loc aut_prof_saved}"/>
+                                            <TextBox x:Name="CustomRenameBox" Visibility="Collapsed" MaxLength="40" KeyDown="CustomRenameBox_KeyDown"
+                                                     AutomationProperties.Name="{l:Loc aut_prof_rename_box}"/>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button x:Name="CustomRenameButton" Content="{l:Loc prof_rename}" Click="CustomRename_Click" Margin="0,0,8,0"
+                                                    AutomationProperties.Name="{l:Loc aut_prof_rename}"/>
+                                            <Button x:Name="CustomDeleteButton" Style="{StaticResource DangerButton}" Content="{l:Loc prof_delete}" Click="CustomDelete_Click" MinWidth="70"
+                                                    AutomationProperties.Name="{l:Loc aut_prof_delete}"/>
+                                            <Button x:Name="CustomRenameSaveButton" Style="{StaticResource AccentButton}" Content="{l:Loc save}" Click="CustomRenameSave_Click"
+                                                    Margin="0,0,8,0" MinWidth="90" Visibility="Collapsed"/>
+                                            <Button x:Name="CustomRenameCancelButton" Content="{l:Loc cancel}" Click="CustomRenameCancel_Click" MinWidth="90" Visibility="Collapsed"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="CustomEmptyText" Text="{l:Loc prof_none}" Style="{StaticResource MutedText}" Margin="2,8,0,0"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE767;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                               VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{l:Loc audio_heading}" Style="{StaticResource SectionHeading}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel>
+                                    <StackPanel Margin="0,0,24,4">
+                                        <TextBlock Text="{l:Loc audio_active}" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="AudioStatusText" Text="{l:Loc audio_reading}" FontSize="15" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="SettingsPage" AutomationProperties.Name="{l:Loc aut_settings_content}" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Padding="0,0,5,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                               VerticalAlignment="Center" Margin="0,5,14,0"/>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc pair_heading}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                                    <Button x:Name="SetupButton" Grid.Column="2" Content="{l:Loc pair_button}" Click="Setup_Click"
+                                            MinHeight="38" Padding="18,6" AutomationProperties.Name="{l:Loc pair_again}"/>
+                                </Grid>
+                                <TextBlock Text="{l:Loc pair_desc}"
+                                           Style="{StaticResource MutedText}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE771;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,14,0"/>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc theme_heading}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="{l:Loc theme_desc}" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+                                <StackPanel Orientation="Horizontal" AutomationProperties.Name="{l:Loc aut_theme}">
+                                    <RadioButton x:Name="ThemeSystemRadio" Style="{StaticResource SegmentButton}" GroupName="AppTheme" Tag="system" Checked="Theme_Checked">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyph}" Text="&#xE770;" FontSize="17" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,9,0"/><TextBlock Text="{l:Loc theme_system}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/></StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ThemeLightRadio" Style="{StaticResource SegmentButton}" GroupName="AppTheme" Tag="light" Checked="Theme_Checked">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyph}" Text="&#xE706;" FontSize="17" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,9,0"/><TextBlock Text="{l:Loc theme_light}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/></StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="ThemeDarkRadio" Style="{StaticResource SegmentButton}" GroupName="AppTheme" Tag="dark" Checked="Theme_Checked">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconGlyph}" Text="&#xE708;" FontSize="17" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,9,0"/><TextBlock Text="{l:Loc theme_dark}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/></StackPanel>
+                                    </RadioButton>
+                                    <ComboBox x:Name="PaletteBox" Width="200" Height="44" MinHeight="44" FontSize="14" Padding="12,4" VerticalAlignment="Center"
+                                              SelectionChanged="Palette_SelectionChanged" AutomationProperties.Name="{l:Loc palette_aut}" ToolTip="{l:Loc palette_aut}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="14" Height="14" Fill="{Binding Swatch}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE713;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,14,0"/>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc gen_heading}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                                </Grid>
+                                <CheckBox x:Name="StartupCheck" Style="{StaticResource ToggleSwitch}"
+                                          Checked="StartupChanged" Unchecked="StartupChanged"
+                                          AutomationProperties.Name="{l:Loc gen_autostart}">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Loc gen_autostart}" FontSize="15" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{l:Loc gen_autostart_desc}"
+                                                   Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE777;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                               VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{l:Loc rec_heading}" Style="{StaticResource SectionHeading}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{l:Loc rec_hotkey}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <WrapPanel>
+                                    <ItemsControl x:Name="HotkeyKeyCaps" Margin="0,0,16,8" Focusable="False" AutomationProperties.Name="{l:Loc aut_rec_keys}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource KeyCap}" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding}" FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="NoWrap"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter"><Setter Property="Margin" Value="0,0,8,0"/></Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                    </ItemsControl>
+                                    <Button x:Name="ChangeHotkeyButton" Content="{l:Loc rec_change}" Click="ChangeHotkey_Click" Margin="0,0,0,8"
+                                            AutomationProperties.Name="{l:Loc aut_rec_change}"/>
+                                </WrapPanel>
+                                <TextBox x:Name="HotkeyBox" Width="340" HorizontalAlignment="Left" IsReadOnly="True" Visibility="Collapsed"
+                                         PreviewKeyDown="Hotkey_PreviewKeyDown" LostKeyboardFocus="HotkeyBox_LostFocus"
+                                         ToolTip="{l:Loc rec_tooltip}" Margin="0,0,0,8"
+                                         AutomationProperties.Name="{l:Loc aut_rec_field}"/>
+                                <Border Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                                        CornerRadius="10" Padding="12,10" Margin="0,6,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE946;" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{l:Loc rec_desc1}"
+                                                       Style="{StaticResource MutedText}"/>
+                                            <TextBlock Text="{l:Loc rec_desc2}"
+                                                       Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}"
+                                               VerticalAlignment="Top" Margin="0,2,14,0"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{l:Loc boot_heading}" Style="{StaticResource SectionHeading}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Button x:Name="BootDesktopButton" Content="{l:Loc boot_save_button}"
+                                        HorizontalAlignment="Left" Click="BootDesktop_Click"/>
+                                <Border Background="{DynamicResource InputBackground}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                                        CornerRadius="10" Padding="12,10" Margin="0,10,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE946;" FontSize="17" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                        <TextBlock Grid.Column="1" x:Name="BootAvailabilityText" Text="" Style="{StaticResource MutedText}"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border x:Name="StatusPanel" Grid.Row="2" Style="{StaticResource PanelCard}"
+                    Padding="14,11" Margin="0,14,0,0" AutomationProperties.Name="{l:Loc aut_status}">
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="4"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border x:Name="StatusAccent" Background="{DynamicResource Accent}" CornerRadius="2"/>
+                    <StackPanel Grid.Column="1" Margin="13,0,12,0">
+                        <TextBlock x:Name="StatusKindText" Text="{l:Loc st_initial_h}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Accent}"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      MaxHeight="90" Margin="0,3,0,0">
+                            <TextBlock x:Name="StatusText" Text="{l:Loc st_reading_displays}" FontSize="13"
+                                       AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+                        </ScrollViewer>
+                        <ProgressBar x:Name="BusyBar" IsIndeterminate="True" Height="3" Margin="0,9,0,0"
+                                     Foreground="{DynamicResource Accent}" Background="{DynamicResource Stroke}" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <TextBlock x:Name="StatusTimeText" Grid.Column="2" Text="" Style="{StaticResource MutedText}"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

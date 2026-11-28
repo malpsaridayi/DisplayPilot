@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <Version>1.2.0</Version>
+    <Authors>ALP SARIDAYI</Authors>
+    <Company>ALP SARIDAYI</Company>
+    <Copyright>Copyright (c) 2026 ALP SARIDAYI</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Product>DisplayPilot</Product>
+    <AssemblyTitle>DisplayPilot</AssemblyTitle>
+    <Description>Windows için çoklu ekran düzeni yöneticisi: Çoklu Ekran, Konsol ve özel düzenler arasında güvenli geçiş.</Description>
+    <NeutralLanguage>tr</NeutralLanguage>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <ApplicationIcon>Assets\DisplayPilot.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DisplayPilot.Core\DisplayPilot.Core.csproj" />
+    <ProjectReference Include="..\DisplayPilot.Windows\DisplayPilot.Windows.csproj" />
+    <ProjectReference Include="..\DisplayPilot.Integrations\DisplayPilot.Integrations.csproj" />
+    <!-- Bağımsız kurtarma aracı uygulamayla aynı klasörde bulunmalıdır; derlemede otomatik yanına kopyalanır. -->
+    <ProjectReference Include="..\DisplayPilot.Recovery\DisplayPilot.Recovery.csproj" ReferenceOutputAssembly="false" />
+    <Resource Include="Assets\DisplayPilot.ico" />
+    <Resource Include="Assets\DisplayPilot-logo.png" />
+  </ItemGroup>
+
+  <Target Name="CopyRecoveryTool" AfterTargets="Build">
+    <PropertyGroup>
+      <RecoveryOut>$(MSBuildThisFileDirectory)..\DisplayPilot.Recovery\bin\$(Configuration)\$(TargetFramework)\</RecoveryOut>
+    </PropertyGroup>
+    <ItemGroup>
+      <RecoveryFiles Include="$(RecoveryOut)DisplayPilot.Recovery.exe;$(RecoveryOut)DisplayPilot.Recovery.dll;$(RecoveryOut)DisplayPilot.Recovery.deps.json;$(RecoveryOut)DisplayPilot.Recovery.runtimeconfig.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RecoveryFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
