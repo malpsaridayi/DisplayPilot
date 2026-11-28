@@ -13,6 +13,10 @@ DisplayPilot, birden çok monitör ve bir TV süren bilgisayarlar için küçük
 
 ![Genel bakış](docs/images/overview-dark.png)
 
+## İndirme
+
+En son sürümü [**Releases** sayfasından](https://github.com/malpsaridayi/DisplayPilot/releases/latest) indirin: `DisplayPilot-<sürüm>-portable.zip` kurulum gerektirmeden çalışır (.NET çalışma zamanı içindedir). Uygulama kod imzalı olmadığından Windows SmartScreen ilk çalıştırmada uyarı verebilir.
+
 ## Özellikler
 
 - **Ekran eşleştirme** – her ekranı tanıyın, ad ve rol (Monitör veya Konsol/TV) verin. Aynı model monitörler; model adına, sıraya veya `\\.\DISPLAYx` adına değil, kayıtlı kimliğe göre ayrılır.

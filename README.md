@@ -13,6 +13,10 @@ DisplayPilot is a small WPF app for PCs that drive several monitors and a TV. Yo
 
 ![Overview](docs/images/overview-dark.png)
 
+## Download
+
+Get the latest build from the [**Releases** page](https://github.com/malpsaridayi/DisplayPilot/releases/latest): `DisplayPilot-<version>-portable.zip` runs without installing anything (the .NET runtime is included). The executables are not code-signed, so Windows SmartScreen may warn on first run.
+
 ## Features
 
 - **Display pairing** – identify each display, give it a name and a role (Monitor or Console/TV). Identical monitor models are told apart by their stored identity, not by model name, order or `\\.\DISPLAYx`.
