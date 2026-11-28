@@ -17,6 +17,9 @@ internal sealed class UiSettings
     public string? Theme { get; set; }
     /// <summary>Vurgu renk paleti kodu (ör. "ocean"); boşsa nane.</summary>
     public string? Palette { get; set; }
+    /// <summary>Telefondan uzaktan kontrol (yerel ağ). Varsayılan kapalı.</summary>
+    public bool RemoteEnabled { get; set; }
+    public int RemotePort { get; set; } = 47831;
 
     internal string HotkeyLabel => $"{(ModifierKeys)HotkeyModifiers}+{(Key)HotkeyKey}";
 }

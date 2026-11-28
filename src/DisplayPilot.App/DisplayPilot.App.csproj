@@ -32,6 +32,14 @@
     <Resource Include="Assets\DisplayPilot-logo.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DisplayPilot.Remote\DisplayPilot.Remote.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
   <Target Name="CopyRecoveryTool" AfterTargets="Build">
     <PropertyGroup>
       <RecoveryOut>$(MSBuildThisFileDirectory)..\DisplayPilot.Recovery\bin\$(Configuration)\$(TargetFramework)\</RecoveryOut>

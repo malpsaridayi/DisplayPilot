@@ -533,7 +533,43 @@
                                 </CheckBox>
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                                                <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE8EA;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,14,0"/>
+                                    <TextBlock Grid.Column="1" Text="{l:Loc remote_heading}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="{l:Loc remote_desc}" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+                                <CheckBox x:Name="RemoteCheck" Style="{StaticResource ToggleSwitch}" Checked="RemoteCheck_Changed" Unchecked="RemoteCheck_Changed"
+                                          AutomationProperties.Name="{l:Loc remote_enable}">
+                                    <TextBlock Text="{l:Loc remote_enable}" FontSize="15" FontWeight="SemiBold"/>
+                                </CheckBox>
+                                <StackPanel x:Name="RemotePanel" Visibility="Collapsed" Margin="0,14,0,0">
+                                    <TextBlock x:Name="RemoteStatusText" Style="{StaticResource MutedText}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{l:Loc remote_fw_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+                                    <Button x:Name="RemotePairButton" Style="{StaticResource AccentButton}" Content="{l:Loc remote_pair_button}"
+                                            Click="RemotePair_Click" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="{l:Loc remote_devices}" FontSize="14" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                                    <TextBlock x:Name="RemoteNoDevices" Text="{l:Loc remote_none}" Style="{StaticResource MutedText}"/>
+                                    <ItemsControl x:Name="RemoteDevicesList" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding LastSeen}" Style="{StaticResource MutedText}" FontSize="12"/>
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Content="{l:Loc remote_revoke}" Tag="{Binding Id}" Click="RemoteRevoke_Click" MinHeight="38"
+                                                            AutomationProperties.Name="{l:Loc remote_revoke}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border><Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

@@ -104,6 +104,7 @@ public partial class MainWindow : Window
             RegisterRecoveryHotkey();
             RefreshDisplays();
             _refreshTimer.Start();
+            _ = ApplyRemoteSettingAsync();
         }
         catch (Exception ex)
         {
@@ -179,6 +180,7 @@ public partial class MainWindow : Window
             ConsoleSubtitle.Text = console is null ? "" : _controller.DescribeProfileScreens(console);
             var layout = _controller.MatchesActive(_lastCapture, desktop) ? LayoutMode.MultiScreen :
                 console is not null && _controller.MatchesActive(_lastCapture, console) ? LayoutMode.Console : LayoutMode.Custom;
+            _layoutMode = layout; _cardsSnapshot = cards; _consoleAvailable = console is not null;
             string mode = ModeName(layout);
             ModeText.Text = mode;
             DesktopButton.Tag = layout == LayoutMode.MultiScreen ? "Active" : null;
@@ -926,6 +928,7 @@ public partial class MainWindow : Window
         _source?.RemoveHook(HotkeyHook);
         if (_tray is not null) { _tray.Visible = false; _tray.Dispose(); }
         _brandIcon?.Dispose();
+        try { _remote?.DisposeAsync().AsTask().Wait(2000); } catch { /* kapanışta önemsiz */ }
     }
 
     protected override void OnSourceInitialized(EventArgs e)

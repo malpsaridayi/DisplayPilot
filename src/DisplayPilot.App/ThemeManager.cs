@@ -61,6 +61,8 @@ internal static class ThemeManager
 
     internal static AppTheme Mode { get; private set; } = AppTheme.Dark;
     internal static bool IsDark { get; private set; } = true;
+    /// <summary>Şu an uygulanan renkler (anahtar → #RRGGBB); telefon arayüzü bunları yansıtır.</summary>
+    internal static IReadOnlyDictionary<string, string> CurrentColors { get; private set; } = new Dictionary<string, string>();
 
     /// <summary>Tema uygulandıktan sonra tetiklenir (başlıkları, tepsi menüsünü vb. yenilemek için).</summary>
     internal static event Action? Changed;
@@ -97,6 +99,7 @@ internal static class ThemeManager
             ["AccentDark"] = IsDark ? CurrentPalette.DarkOn : CurrentPalette.LightOn,
             ["AccentSoft"] = IsDark ? CurrentPalette.DarkSoft : CurrentPalette.LightSoft
         };
+        CurrentColors = palette;
         var resources = System.Windows.Application.Current.Resources;
         foreach (var (key, hex) in palette)
         {
