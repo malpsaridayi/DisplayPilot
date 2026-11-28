@@ -13,7 +13,7 @@ public sealed class LocalizationTests
         {
             var table = Strings.Tables[language.Code];
             var missing = tr.Keys.Where(k => !table.ContainsKey(k) || string.IsNullOrWhiteSpace(table[k])).ToArray();
-            Assert.AreEqual(0, missing.Length, $"{language.Code} eksik anahtarlar: {string.Join(", ", missing)}");
+            Assert.IsEmpty(missing, $"{language.Code} eksik anahtarlar: {string.Join(", ", missing)}");
         }
     }
 
