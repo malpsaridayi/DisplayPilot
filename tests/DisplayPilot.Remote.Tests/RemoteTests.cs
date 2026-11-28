@@ -160,8 +160,13 @@ public class ServerTests
         Assert.IsTrue(page.Headers.Contains("Content-Security-Policy"));
         var strings = await (await rig.Client.GetAsync("/api/strings")).Content.ReadFromJsonAsync<Dictionary<string, string>>();
         Assert.IsTrue(strings!.ContainsKey("nav_home") && strings.ContainsKey("m_pair_title"));
-        foreach (var asset in new[] { "/app.js", "/app.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/logo.png" })
+        foreach (var asset in new[] { "/app.js", "/app.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/logo.png", "/sw.js" })
             Assert.AreEqual(HttpStatusCode.OK, (await rig.Client.GetAsync(asset)).StatusCode, asset);
+        var cert = await rig.Client.GetAsync("/cert.cer");
+        Assert.AreEqual(HttpStatusCode.OK, cert.StatusCode);
+        var bytes = await cert.Content.ReadAsByteArrayAsync();
+        using var parsed = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificate(bytes);
+        Assert.IsFalse(parsed.HasPrivateKey, "Herkese açık sertifika özel anahtar içermemeli.");
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await rig.Client.GetAsync("/api/state")).StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await rig.Client.PostAsJsonAsync("/api/apply", new { profileId = "desktop" })).StatusCode);
         Assert.IsEmpty(rig.Host.Applied);

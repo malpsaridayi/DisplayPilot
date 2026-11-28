@@ -65,7 +65,8 @@ Ekran görüntülerindeki cihaz model adları bulanıklaştırılmıştır. Aray
 - Varsayılan olarak kapalıdır. Yalnızca yerel ağda (özel adresler) HTTPS ile sunulur; internete hiçbir şey açılmaz.
 - Eşleşme için tek kullanımlık kod (3 dakika geçerli) **ve** bilgisayarda onayınız gerekir. Her telefonun kendi anahtarı vardır ve istediğiniz zaman kaldırılabilir.
 - Telefon düzen değiştirebilir ve önceki düzene dönebilir; açılış düzenini değiştiremez, profil silemez veya adlandıramaz, ekran eşleştiremez.
-- Sayfa bu bilgisayarın kendi imzalı sertifikasını kullanır; telefonun tarayıcısı bir kez kabul etmenizi ister. Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
+- Sayfa ilk dokunuşta tam ekrana geçer (üstteki düğmeyle açılıp kapanır). Bu bilgisayarda üretilen küçük bir yerel kök sertifikanın imzaladığı sertifikayı kullanır; tarayıcı bir kez kabul etmenizi ister. Adres çubuğu olmayan gerçek bir uygulama olarak yüklemek için sayfanın altındaki bağlantıdan yerel kök sertifikayı indirip Android'de **CA sertifikası** olarak kurun, sonra tarayıcı menüsünden **Uygulamayı yükle**'yi seçin. Kök yalnızca özel ağ adresleriyle sınırlıdır (name constraints) ve özel anahtarı bilgisayardan çıkmaz.
+- Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
 
 ## Güncelleme
 

@@ -6,7 +6,9 @@
     monitor: 'M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z',
     gamepad: 'M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
     list: 'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',
-    check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'
+    check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+    expand: 'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z',
+    shrink: 'M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z'
   };
   const THEME_KEYS = ['AppBackground', 'Surface', 'SurfaceRaised', 'SurfaceHover', 'Stroke', 'ControlStroke', 'TextPrimary',
     'TextSecondary', 'Accent', 'AccentDark', 'AccentSoft', 'Warning', 'Danger', 'DangerSoft', 'InputBackground', 'ScreenOffFill'];
@@ -88,11 +90,43 @@
     return h('div', { class: 'langrow' }, h('span', { class: 'muted' }, t('lang_label')), select);
   }
 
+  /* Tam ekran: tarayıcı çubuklarını gizler. Yüklü (standalone) uygulamada zaten tam ekrandır. */
+  const root = document.documentElement;
+  const canFullscreen = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const inFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+  function setFullscreen(on) {
+    try {
+      if (on) {
+        const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' });
+        if (p && p.then) p.then(() => safeSet('dp.fs', '1')).catch(() => { });
+      } else {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        safeSet('dp.fs', '0');
+      }
+    } catch { /* desteklenmiyor */ }
+  }
+
+  // Tarayıcılar tam ekrana yalnızca bir dokunuşla (kullanıcı hareketi) izin verir; bu yüzden sayfa varsayılan olarak ilk dokunuşta
+  // tam ekrana geçer. Kullanıcı düğmeyle çıkarsa tercih kaydedilir ve bir daha kendiliğinden girilmez.
+  if (canFullscreen && !isStandalone() && safeGet('dp.fs') !== '0') {
+    const again = () => { if (!inFullscreen()) setFullscreen(true); document.removeEventListener('pointerup', again); };
+    document.addEventListener('pointerup', again);
+  }
+  document.addEventListener('fullscreenchange', () => { if (state && !document.querySelector('.sheet-back')) renderMain(); });
+
   function top(connected) {
+    const fsButton = canFullscreen && !isStandalone()
+      ? h('button', { class: 'iconbtn', 'aria-label': inFullscreen() ? t('m_fullscreen_exit') : t('m_fullscreen'),
+          title: inFullscreen() ? t('m_fullscreen_exit') : t('m_fullscreen'), onclick: () => setFullscreen(!inFullscreen()) },
+          icon(inFullscreen() ? 'shrink' : 'expand'))
+      : null;
     return h('div', { class: 'top' },
       h('img', { src: '/logo.png', alt: '' }),
       h('div', { class: 'name' }, 'DisplayPilot'),
-      h('span', { class: 'chip' + (connected ? '' : ' off') }, connected ? t('m_connected') : t('m_offline')));
+      h('span', { class: 'chip' + (connected ? '' : ' off') }, connected ? t('m_connected') : t('m_offline')),
+      fsButton);
   }
 
   /* ---------- Eşleşme ---------- */
@@ -252,6 +286,10 @@
     parts.push(h('button', { class: 'btn danger block', onclick: recover }, t('m_recover')));
     parts.push(langPicker());
     parts.push(h('div', { class: 'foot' }, h('button', { class: 'link', onclick: forget }, t('m_forget'))));
+    if (!isStandalone()) {
+      parts.push(h('div', { class: 'muted certhelp' }, h('a', { href: '/cert.cer', download: 'DisplayPilot-certificate.cer' }, t('m_cert_link')),
+        h('div', {}, t('m_cert_help'))));
+    }
     app.replaceChildren(h('div', {}, ...parts));
   }
 
@@ -289,6 +327,9 @@
     await refresh();
     if (token) { await loadStrings(); renderMain(); startPolling(); }
   }
+
+  // Hizmet çalışanı yalnızca güvenli bağlamda (güvenilen sertifika) kaydolur; yüklenebilir uygulama için gereklidir.
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => { });
 
   restoreTheme();
   start();

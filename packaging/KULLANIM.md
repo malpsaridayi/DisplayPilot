@@ -1,4 +1,4 @@
-﻿# DisplayPilot 1.4.0 — kullanım
+﻿# DisplayPilot 1.4.1 — kullanım
 
 ## Kurulum
 
@@ -36,7 +36,7 @@ Uygulama hata, uyarı ve geri alma olaylarını kendiliğinden yalnızca bu bilg
 2. Telefonun kamerasıyla QR kodu okutun, tarayıcıda açılan sayfada sertifika uyarısını bir kez kabul edin (bu bilgisayarın kendi sertifikasıdır) ve telefona bir ad verin.
 3. Bilgisayarda çıkan **Bu telefona izin verilsin mi?** penceresinde yalnızca kendi telefonunuza **İzin ver** deyin.
 
-Telefondan Çoklu Ekran, Konsol ve özel düzenlere geçebilir, durumu görebilir ve önceki düzene dönebilirsiniz. Açılış düzeni, profil silme veya ad değiştirme ve ekran eşleştirme yalnızca bilgisayardan yapılır. Telefon arayüzünün dilini sayfanın altındaki seçiciden değiştirebilirsiniz. Eşleşmiş telefonlar aynı bölümden tek tek kaldırılır. Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
+Telefondan Çoklu Ekran, Konsol ve özel düzenlere geçebilir, durumu görebilir ve önceki düzene dönebilirsiniz. Açılış düzeni, profil silme veya ad değiştirme ve ekran eşleştirme yalnızca bilgisayardan yapılır. Telefon arayüzünün dilini sayfanın altındaki seçiciden değiştirebilirsiniz. Sayfa ilk dokunuşta tam ekrana geçer (üstteki düğmeyle açılıp kapanır). Adres çubuğu olmayan gerçek bir uygulama olarak yüklemek için sayfanın altındaki bağlantıdan bu bilgisayarın yerel kök sertifikasını indirip Android'de **CA sertifikası** olarak kurun, sonra tarayıcı menüsünden **Uygulamayı yükle**'yi seçin. Kök sertifika yalnızca özel ağ adresleri için geçerlidir ve özel anahtarı telefona verilmez. Eşleşmiş telefonlar aynı bölümden tek tek kaldırılır. Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
 
 ## Güncelleme
 

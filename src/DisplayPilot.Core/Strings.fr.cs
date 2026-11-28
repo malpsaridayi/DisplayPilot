@@ -342,5 +342,9 @@ public static partial class Strings
         ["update_err_hash"] = "Le fichier téléchargé n'a pas pu être vérifié et n'a pas été exécuté.",
         ["update_err_download"] = "Échec du téléchargement : {0}",
         ["update_busy"] = "Impossible de mettre à jour pendant une transition ; réessayez ensuite.",
+        ["m_fullscreen"] = "Plein écran",
+        ["m_fullscreen_exit"] = "Quitter le plein écran",
+        ["m_cert_link"] = "Installer comme application : télécharger le certificat de ce PC",
+        ["m_cert_help"] = "Android : ouvrez le fichier, Paramètres → Sécurité → Installer un certificat → choisissez « Certificat CA » (pas « Certificat utilisateur VPN et applications », qui demande une clé privée). Redémarrez ensuite le navigateur et choisissez « Installer l'application » dans son menu.",
     };
 }

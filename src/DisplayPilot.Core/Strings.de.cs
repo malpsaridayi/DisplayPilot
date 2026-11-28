@@ -342,5 +342,9 @@ public static partial class Strings
         ["update_err_hash"] = "Die heruntergeladene Datei konnte nicht geprüft werden und wurde nicht ausgeführt.",
         ["update_err_download"] = "Download fehlgeschlagen: {0}",
         ["update_busy"] = "Während eines Wechsels kann nicht aktualisiert werden; versuchen Sie es danach erneut.",
+        ["m_fullscreen"] = "Vollbild",
+        ["m_fullscreen_exit"] = "Vollbild beenden",
+        ["m_cert_link"] = "Als App installieren: Zertifikat dieses PCs herunterladen",
+        ["m_cert_help"] = "Android: Datei öffnen, Einstellungen → Sicherheit → Zertifikat installieren → „CA-Zertifikat“ wählen (nicht „VPN- und App-Nutzerzertifikat“, das verlangt einen privaten Schlüssel). Browser neu starten und im Menü „App installieren“ wählen.",
     };
 }

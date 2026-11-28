@@ -39,7 +39,7 @@ public sealed class RemoteServer : IAsyncDisposable
     private readonly SemaphoreSlim _pairing = new(1, 1);
     private readonly ConcurrentDictionary<string, (int Fails, DateTimeOffset Until)> _failures = new();
     private WebApplication? _app;
-    private X509Certificate2? _certificate;
+    private RemoteCertificateSet? _certs;
 
     public RemoteServer(IRemoteHost host, PairingStore store, PairingSessions sessions, RemoteServerOptions options)
     {
@@ -56,7 +56,7 @@ public sealed class RemoteServer : IAsyncDisposable
     public async Task StartAsync(CancellationToken cancellationToken = default)
     {
         if (_app is not null) return;
-        _certificate = RemoteCertificate.LoadOrCreate(Path.Combine(_options.DataDirectory, "remote-cert.pfx"));
+        _certs = RemoteCertificate.LoadOrCreate(_options.DataDirectory);
         Exception? last = null;
         int range = _options.Port == 0 ? 1 : Math.Max(1, _options.PortSearchRange);
         for (int i = 0; i < range; i++)
@@ -90,7 +90,7 @@ public sealed class RemoteServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await StopAsync();
-        _certificate?.Dispose();
+        _certs?.Dispose();
         _pairing.Dispose();
     }
 
@@ -103,7 +103,7 @@ public sealed class RemoteServer : IAsyncDisposable
             k.AddServerHeader = false;
             k.Limits.MaxRequestBodySize = 8 * 1024;
             k.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(30);
-            k.Listen(_options.BindAddress, port, o => o.UseHttps(_certificate!));
+            k.Listen(_options.BindAddress, port, o => o.UseHttps(_certs!.Server));
         });
         var app = builder.Build();
 
@@ -138,6 +138,7 @@ public sealed class RemoteServer : IAsyncDisposable
             ("/app.js", "app.js", "text/javascript; charset=utf-8"),
             ("/app.css", "app.css", "text/css; charset=utf-8"),
             ("/manifest.webmanifest", "manifest.webmanifest", "application/manifest+json"),
+            ("/sw.js", "sw.js", "text/javascript; charset=utf-8"),
             ("/logo.png", "logo.png", "image/png"),
             ("/icon-192.png", "icon-192.png", "image/png"),
             ("/icon-512.png", "icon-512.png", "image/png")
@@ -145,6 +146,12 @@ public sealed class RemoteServer : IAsyncDisposable
         {
             app.MapGet(route, () => Asset(resource, type));
         }
+
+        // Bu bilgisayarın yerel kök sertifikası (yalnızca herkese açık kısım, özel anahtar yok). Telefona "CA sertifikası" olarak kurulursa
+        // tarayıcı uyarısı kalkar ve sayfa tam ekran uygulama olarak yüklenebilir; kök yalnızca özel ağ adreslerine izin verir (Name Constraints).
+        app.MapGet("/cert.cer", () => _certs is null
+            ? Results.NotFound()
+            : Results.File(_certs.CaPublicDer, "application/x-x509-ca-cert", "DisplayPilot-certificate.cer"));
 
         // 3) Herkese açık: dil metinleri ve tema renkleri (eşleşme ekranı bunlarla çizilir)
         app.MapGet("/api/strings", (HttpContext ctx) => Results.Json(StringsFor(ctx.Request.Query["lang"].ToString()), Json));

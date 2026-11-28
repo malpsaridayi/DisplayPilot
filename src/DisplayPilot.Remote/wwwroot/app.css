@@ -12,6 +12,11 @@ body { min-height: 100vh; padding: env(safe-area-inset-top) 0 env(safe-area-inse
 .top { display: flex; align-items: center; gap: 12px; padding: 4px 2px 14px; }
 .top img { height: 34px; width: auto; }
 .top .name { font-size: 22px; font-weight: 600; flex: 1; }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; cursor: pointer;
+  background: var(--SurfaceRaised); border: 1px solid var(--Stroke); padding: 0; }
+.iconbtn svg { width: 22px; height: 22px; fill: var(--TextSecondary); }
+.certhelp { margin-top: 6px; font-size: 12px; text-align: center; }
+.certhelp a { color: var(--TextSecondary); }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 13px;
   background: var(--SurfaceRaised); border: 1px solid var(--Stroke); color: var(--TextSecondary); }
 .chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--Accent); }

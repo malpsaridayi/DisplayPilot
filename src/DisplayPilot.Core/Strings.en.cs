@@ -342,5 +342,9 @@ public static partial class Strings
         ["update_err_hash"] = "The downloaded file could not be verified and was not run.",
         ["update_err_download"] = "Download failed: {0}",
         ["update_busy"] = "Cannot update while a switch is in progress; try again when it finishes.",
+        ["m_fullscreen"] = "Full screen",
+        ["m_fullscreen_exit"] = "Exit full screen",
+        ["m_cert_link"] = "Install as an app: download this PC's certificate",
+        ["m_cert_help"] = "Android: open the file, Settings → Security → Install a certificate → choose “CA certificate” (not “VPN & app user certificate”, which asks for a private key). Then restart the browser and choose “Install app” in its menu.",
     };
 }

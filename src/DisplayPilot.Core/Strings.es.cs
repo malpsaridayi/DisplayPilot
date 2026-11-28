@@ -342,5 +342,9 @@ public static partial class Strings
         ["update_err_hash"] = "El archivo descargado no se pudo verificar y no se ejecutó.",
         ["update_err_download"] = "Falló la descarga: {0}",
         ["update_busy"] = "No se puede actualizar durante un cambio; inténtelo de nuevo al terminar.",
+        ["m_fullscreen"] = "Pantalla completa",
+        ["m_fullscreen_exit"] = "Salir de pantalla completa",
+        ["m_cert_link"] = "Instalar como app: descargar el certificado de este PC",
+        ["m_cert_help"] = "Android: abra el archivo, Ajustes → Seguridad → Instalar un certificado → elija «Certificado de CA» (no «Certificado de usuario de VPN y apps», que pide una clave privada). Reinicie el navegador y elija «Instalar app» en su menú.",
     };
 }
