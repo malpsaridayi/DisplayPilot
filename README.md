@@ -15,7 +15,12 @@ DisplayPilot is a small WPF app for PCs that drive several monitors and a TV. Yo
 
 ## Download
 
-Get the latest build from the [**Releases** page](https://github.com/malpsaridayi/DisplayPilot/releases/latest): `DisplayPilot-<version>-portable.zip` runs without installing anything (the .NET runtime is included). The executables are not code-signed, so Windows SmartScreen may warn on first run.
+Get the latest build from the [**Releases** page](https://github.com/malpsaridayi/DisplayPilot/releases/latest):
+
+- `DisplayPilot-<version>-setup.exe` – installer (recommended). No admin rights needed; installs per user, adds a Start menu entry and an uninstaller.
+- `DisplayPilot-<version>-portable.zip` – no installation; unzip and run (the .NET runtime is included).
+
+The executables are not code-signed, so Windows SmartScreen may warn on first run ("More info" → "Run anyway").
 
 ## Features
 
@@ -65,7 +70,7 @@ dotnet test tests\DisplayPilot.Integrations.Tests
 
 `tests\DisplayPilot.Windows.Tests` talks to your real display hardware (read and validate only). Run it deliberately; note that a solution-wide `dotnet test` includes it.
 
-To create the release packages (portable and framework-dependent) use `packaging\Build-Release.ps1 -DotnetPath <path to dotnet.exe>`. Usage notes (installation, recovery, logs) are in [`packaging/KULLANIM.md`](packaging/KULLANIM.md) (Turkish).
+To create the release packages (portable and framework-dependent) use `packaging\Build-Release.ps1 -DotnetPath <path to dotnet.exe>`; the installer is built from `packaging\DisplayPilot.iss` with [Inno Setup 6](https://jrsoftware.org/isinfo.php). Usage notes (installation, recovery, logs) are in [`packaging/KULLANIM.md`](packaging/KULLANIM.md) (Turkish).
 
 `DisplayPilot.App.exe` and `DisplayPilot.Recovery.exe` must stay in the same folder.
 

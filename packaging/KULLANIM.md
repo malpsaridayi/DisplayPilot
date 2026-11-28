@@ -2,7 +2,9 @@
 
 ## Kurulum
 
-`DisplayPilot.App.exe` ve `DisplayPilot.Recovery.exe` aynı klasörde kalmalıdır. ZIP dosyasını çıkarıp PowerShell'de `Install-DisplayPilot.ps1` çalıştırın. Kurulum `%LOCALAPPDATA%\Programs\DisplayPilot` içine yapılır ve Başlat menüsüne kısayol eklenir. Kullanıcı profilleri ve kurtarma snapshot'ları `%LOCALAPPDATA%\DisplayPilot` içinde ayrı saklanır.
+**Kolay yol:** `DisplayPilot-<sürüm>-setup.exe` dosyasını çalıştırın; sihirbaz yönetici izni istemeden kullanıcıya özel kurar, Başlat menüsüne kısayol ve Ayarlar > Uygulamalar altına kaldırıcı ekler. Kaldırınca profilleriniz ve ayarlarınız silinmez.
+
+**Zip ile:** `DisplayPilot.App.exe` ve `DisplayPilot.Recovery.exe` aynı klasörde kalmalıdır. ZIP dosyasını çıkarıp PowerShell'de `Install-DisplayPilot.ps1` çalıştırın. Kurulum `%LOCALAPPDATA%\Programs\DisplayPilot` içine yapılır ve Başlat menüsüne kısayol eklenir. Kullanıcı profilleri ve kurtarma snapshot'ları `%LOCALAPPDATA%\DisplayPilot` içinde ayrı saklanır.
 
 Taşınabilir kullanım için ZIP'i çıkardığınız klasördeki `DisplayPilot.App.exe` dosyasını doğrudan açabilirsiniz. Framework dependent paket için .NET 10 Desktop Runtime x64 kurulu olmalıdır; portable paket çalışma zamanını içinde taşır.
 

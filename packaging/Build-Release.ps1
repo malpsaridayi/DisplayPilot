@@ -47,3 +47,11 @@ foreach ($entry in @(
     Compress-Archive -Path (Join-Path $entry.Directory '*') -DestinationPath $archive -Force
     Write-Host "Hazır: $archive"
 }
+
+# İsteğe bağlı: Inno Setup 6 kuruluysa kurulum sihirbazını da üretir.
+$iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if ($iscc) {
+    & $iscc "/DSourceDir=$portable" "/DAppVersion=$version" "/O$OutputRoot" (Join-Path $PSScriptRoot 'DisplayPilot.iss')
+    if ($LASTEXITCODE -ne 0) { throw 'Kurulum sihirbazı derlenemedi.' }
+    Write-Host "Hazır: $OutputRoot\DisplayPilot-$version-setup.exe"
+} else { Write-Host 'Inno Setup 6 bulunamadı; kurulum sihirbazı atlandı.' }

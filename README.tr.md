@@ -15,7 +15,12 @@ DisplayPilot, birden çok monitör ve bir TV süren bilgisayarlar için küçük
 
 ## İndirme
 
-En son sürümü [**Releases** sayfasından](https://github.com/malpsaridayi/DisplayPilot/releases/latest) indirin: `DisplayPilot-<sürüm>-portable.zip` kurulum gerektirmeden çalışır (.NET çalışma zamanı içindedir). Uygulama kod imzalı olmadığından Windows SmartScreen ilk çalıştırmada uyarı verebilir.
+En son sürümü [**Releases** sayfasından](https://github.com/malpsaridayi/DisplayPilot/releases/latest) indirin:
+
+- `DisplayPilot-<sürüm>-setup.exe` – kurulum sihirbazı (önerilir). Yönetici izni gerekmez; kullanıcıya özel kurulur, Başlat menüsü girdisi ve kaldırıcı ekler.
+- `DisplayPilot-<sürüm>-portable.zip` – kurulum gerektirmez; çıkarıp çalıştırın (.NET çalışma zamanı içindedir).
+
+Uygulama kod imzalı olmadığından Windows SmartScreen ilk çalıştırmada uyarı verebilir ("Ek bilgi" → "Yine de çalıştır").
 
 ## Özellikler
 
@@ -65,7 +70,7 @@ dotnet test tests\DisplayPilot.Integrations.Tests
 
 `tests\DisplayPilot.Windows.Tests` gerçek ekran donanımınızla konuşur (yalnızca okuma ve doğrulama). Bilinçli çalıştırın; çözümün tamamı için `dotnet test` bunu da içerir.
 
-Sürüm paketlerini (taşınabilir ve framework bağımlı) oluşturmak için `packaging\Build-Release.ps1 -DotnetPath <dotnet.exe yolu>` kullanın. Kurulum, kurtarma ve günlük notları [`packaging/KULLANIM.md`](packaging/KULLANIM.md) içindedir.
+Sürüm paketlerini (taşınabilir ve framework bağımlı) oluşturmak için `packaging\Build-Release.ps1 -DotnetPath <dotnet.exe yolu>` kullanın; kurulum sihirbazı `packaging\DisplayPilot.iss` dosyasından [Inno Setup 6](https://jrsoftware.org/isinfo.php) ile derlenir. Kurulum, kurtarma ve günlük notları [`packaging/KULLANIM.md`](packaging/KULLANIM.md) içindedir.
 
 `DisplayPilot.App.exe` ve `DisplayPilot.Recovery.exe` aynı klasörde kalmalıdır.
 
