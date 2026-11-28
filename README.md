@@ -1,42 +1,92 @@
-﻿# DisplayPilot
+﻿<p align="center">
+  <img src="src/DisplayPilot.App/Assets/DisplayPilot-logo.png" alt="DisplayPilot logo" width="220">
+</p>
 
-Windows 11 için çoklu ekran düzeni yöneticisi / A multi-display layout manager for Windows 11.
+<h1 align="center">DisplayPilot</h1>
 
-Bilgisayarınızdaki ekranları bir kez eşleştirip adlandırırsınız; sonra tek tıkla **Çoklu Ekran**, **Konsol** (TV) ve kendi kaydettiğiniz **özel düzenler** arasında güvenle geçersiniz. Her geçiş doğrulanır, başarısız olursa önceki düzene otomatik dönülür.
+<p align="center">
+  Switch between multi-monitor, console (TV) and custom display layouts on Windows 11 — safely.<br>
+  <a href="README.tr.md">Türkçe</a> · English
+</p>
 
-## Özellikler
-- Ekran eşleştirme: ekranları tanıyın, adlandırın, rol verin (Monitör / Konsol-TV). Aynı model ekranlar kayıtlı kimlikle ayrılır.
-- Çoklu Ekran, Konsol ve özel düzenler; monitör alt kümesi seçimi.
-- Güvenli geçiş: ön doğrulama, anlık görüntü, bağımsız geri alma süreci (`DisplayPilot.Recovery.exe`), kurtarma kısayolu.
-- Windows açılış düzenini yalnızca siz kaydedersiniz.
-- Konsol geçişinde TV ses çıkışı seçimi ve geri dönüşte eski çıkışın geri yüklenmesi.
-- Sistem tepsisi menüsü, tanıma katmanı, otomatik yerel hata kaydı (ağa gönderim yok).
-- Beş dil (Türkçe, English, Deutsch, Français, Español), açık / koyu / sistem teması ve altı renk paleti.
+DisplayPilot is a small WPF app for PCs that drive several monitors and a TV. You pair and name your displays once; after that a single click moves between **Multi-Screen**, **Console** (TV only) and your own **custom layouts**. Every switch is validated first, verified afterwards and rolled back automatically if something goes wrong.
 
-## Gereksinimler
-Windows 11 x64. Derlemek için .NET 10 SDK.
+![Overview](docs/images/overview-dark.png)
 
-## Derleme ve test
+## Features
+
+- **Display pairing** – identify each display, give it a name and a role (Monitor or Console/TV). Identical monitor models are told apart by their stored identity, not by model name, order or `\\.\DISPLAYx`.
+- **Layouts** – Multi-Screen, Console, any subset of your monitors, and named custom layouts you save from the current setup. Custom profiles can be renamed or deleted.
+- **Safe transitions** – pre-validation (`SDC_VALIDATE`), a snapshot of the working layout, post-apply verification and an independent recovery process (`DisplayPilot.Recovery.exe`). A global recovery hotkey (default `Ctrl+Alt+Shift+F12`) restores the layout from before the switch.
+- **Startup layout** – the layout Windows boots into is only changed when *you* save it explicitly.
+- **Audio** – switching to Console selects the TV's audio output; switching back restores the previous one.
+- **Tray menu** – a themed pop-up with the current layout and one-click switching.
+- **Appearance** – light, dark or follow-Windows themes, six accent palettes, and five languages (Türkçe, English, Deutsch, Français, Español), all switchable at runtime.
+- **Private by design** – no network access. Errors, warnings and recoveries are logged locally and pruned after 30 days.
+
+<table>
+  <tr>
+    <td><img src="docs/images/profiles-dark.png" alt="Monitors and profiles"></td>
+    <td><img src="docs/images/settings-light.png" alt="Settings in the light theme"></td>
+  </tr>
+  <tr>
+    <td align="center">Monitor selection, custom profiles, audio</td>
+    <td align="center">Settings: themes, palettes, recovery</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/startup-layout-dialog.png" alt="Startup layout confirmation"></td>
+    <td align="center"><img src="docs/images/tray-menu.png" alt="Tray menu"></td>
+  </tr>
+  <tr>
+    <td align="center">Explicit confirmation before touching the startup layout</td>
+    <td align="center">Tray menu</td>
+  </tr>
+</table>
+
+Device model names in the screenshots are blurred.
+
+## Requirements
+
+- Windows 11, x64
+- To build: the .NET 10 SDK
+
+## Build and test
+
 ```powershell
 dotnet build DisplayPilot.sln -c Release
 dotnet test tests\DisplayPilot.Core.Tests
 dotnet test tests\DisplayPilot.App.Tests
 dotnet test tests\DisplayPilot.Integrations.Tests
 ```
-Paket oluşturmak için `packaging\Build-Release.ps1`; kullanım ve kurulum notları `packaging\KULLANIM.md` içindedir. `tests\DisplayPilot.Windows.Tests` gerçek ekran donanımıyla konuşur (yalnızca okuma/doğrulama); bilinçli olarak çalıştırın.
 
-## Yapı
-| Klasör | İçerik |
+`tests\DisplayPilot.Windows.Tests` talks to your real display hardware (read and validate only). Run it deliberately; note that a solution-wide `dotnet test` includes it.
+
+To create the release packages (portable and framework-dependent) use `packaging\Build-Release.ps1 -DotnetPath <path to dotnet.exe>`. Usage notes (installation, recovery, logs) are in [`packaging/KULLANIM.md`](packaging/KULLANIM.md) (Turkish).
+
+`DisplayPilot.App.exe` and `DisplayPilot.Recovery.exe` must stay in the same folder.
+
+## Project layout
+
+| Folder | Contents |
 |---|---|
-| `src/DisplayPilot.Core` | Modeller, kimlik eşleme, profil deposu, yerelleştirme |
-| `src/DisplayPilot.Windows` | CCD (SetDisplayConfig) arayüzü, geçiş ve geri alma |
-| `src/DisplayPilot.Integrations` | Ses uç noktaları |
-| `src/DisplayPilot.App` | WPF arayüzü |
-| `src/DisplayPilot.Recovery` | Bağımsız kurtarma aracı |
-| `tests/` | Birim testleri |
+| `src/DisplayPilot.Core` | Models, identity matching, profile store, localization |
+| `src/DisplayPilot.Windows` | Windows display configuration (CCD) interop, transitions, rollback |
+| `src/DisplayPilot.Integrations` | Audio endpoints |
+| `src/DisplayPilot.App` | WPF user interface |
+| `src/DisplayPilot.Recovery` | Independent recovery tool |
+| `tests/` | Unit tests |
 
-## Durum ve uyarılar
-- Gerçek donanım davranışı yalnızca geliştiricinin kendi kurulumunda denenmiştir; diğer donanımlarda test edilmemiştir.
-- Çeviriler makine destekli yazılmıştır; ana dili konuşanlarca gözden geçirilmelidir.
-- Lisans: MIT (bkz. `LICENSE`).
-- Kişisel veriler (`profiles.json`, günlükler) `%LOCALAPPDATA%\DisplayPilot` altında tutulur ve depoya girmez.
+## Data and privacy
+
+Profiles, settings and logs live in `%LOCALAPPDATA%\DisplayPilot`. Nothing is uploaded. Profiles contain your displays' device paths and are never part of this repository.
+
+## Status and limitations
+
+- Real-hardware behavior has been verified only on the author's own setup (several monitors plus an HDMI TV). Other hardware is untested.
+- Whether a TV reacts to power or input changes cannot be detected; DisplayPilot only manages Windows' display configuration.
+- Translations were written with machine assistance and should be reviewed by native speakers.
+- Use at your own risk: changing display topology can leave screens blank. Learn the recovery hotkey before you experiment.
+
+## License
+
+[MIT](LICENSE) © 2026 ALP SARIDAYI
