@@ -91,6 +91,13 @@ public partial class MainWindow : Window
             }
             _settings = _settingsStore.Load();
             StartupCheck.IsChecked = _settings.StartWithWindows;
+            if (_settings.StartWithWindows)
+            {
+                // Güncelleme veya taşıma sonrası "Windows ile başlat" kısayolu kaybolmuş/bozulmuş olabilir; sessizce onarılır.
+                try { if (UiSettingsStore.EnsureStartup(UpdateService.IsInstalledCopy())) LocalEventLog.Write("startup-repaired", "shortcut recreated"); }
+                catch (Exception ex) { LocalEventLog.Write("startup-repair-error", ex.GetType().Name + ": " + ex.Message); }
+            }
+            RefreshBootSaved();
             HotkeyBox.Text = HotkeyText();
             HomeHotkeyText.Text = HotkeyBox.Text;
             UpdateHotkeyCaps();
@@ -105,6 +112,7 @@ public partial class MainWindow : Window
             RefreshDisplays();
             _refreshTimer.Start();
             _ = ApplyRemoteSettingAsync();
+            _ = ApplyBootLayoutAtLoginAsync();
             if (UpdateService.TakeCompletedUpdate() is { } updated)
             {
                 LocalEventLog.Write("update-complete", updated.ToString(3));
@@ -206,7 +214,9 @@ public partial class MainWindow : Window
             var boot = _controller.DescribeBootLayout(_lastCapture, cards);
             _bootLayoutText = boot.CanSave ? boot.Text : "";
             _bootActiveIds = boot.ActiveIds;
-            BootDesktopButton.IsEnabled = !_busy && boot.CanSave;
+            BootDesktopButton.IsEnabled = !_busy && boot.CanSave &&
+                (!_settings.DesktopOnPowerOn || _controller.MatchesActive(_lastCapture, desktop));
+            BootPowerOnCheck.IsEnabled = !_busy;
             BootAvailabilityText.Text = boot.CanSave ? Loc.T("boot_to_save") + boot.Text : boot.Text;
             ConsoleButton.IsEnabled = !_busy && console is not null && !_controller.MatchesActive(_lastCapture, console);
             CustomRenameButton.IsEnabled = CustomDeleteButton.IsEnabled =
@@ -223,6 +233,7 @@ public partial class MainWindow : Window
             SyncMonitorTiles(_controller.MonitorOptions(_lastCapture));
             UpdateMonitorApply();
             RefreshAudioStatus();
+            RefreshBootSaved();
         }
         catch (Exception ex)
         {
@@ -236,7 +247,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task RunProfileAsync(DisplayProfile profile)
+    private async Task RunProfileAsync(DisplayProfile profile, bool rememberChoice = true)
     {
         if (_busy) return;
         try
@@ -313,6 +324,12 @@ public partial class MainWindow : Window
             _busy = false;
             _profileTransitionInFlight = false;
             RefreshDisplays();
+            if (applied && rememberChoice)
+            {
+                if (_lastCapture is not null && SafeMatchesCapture(_lastCapture, profile) && _bootLayoutText.Length > 0)
+                    RememberBootChoice(profile, _bootLayoutText);
+                else LocalEventLog.Write("boot-choice-skip", "Confirmed profile could not be read back for startup settings.");
+            }
             bool restore = _recoveryPending && applied;
             _recoveryPending = false;
             if (restore)
@@ -326,6 +343,7 @@ public partial class MainWindow : Window
     {
         if (_busy) return;
         _busy = true;
+        bool restored = false;
         DisableActions();
         SetStatus(UiStatusCatalog.Recovering);
         try
@@ -333,6 +351,7 @@ public partial class MainWindow : Window
             var before = _controller.Capture();
             bool tvWasActive = _controller.IsConsoleActive(before);
             var result = await _controller.RestorePreviousAsync();
+            restored = result.Outcome == DisplayTransitionOutcome.AppliedConfirmed;
             LocalEventLog.Write("hotkey-recovery", result.Outcome + ": " + result.Message);
             UiStatus recoveryStatus = UiStatusCatalog.RecoveryResult(result);
             if (result.Outcome == DisplayTransitionOutcome.AppliedConfirmed)
@@ -369,6 +388,7 @@ public partial class MainWindow : Window
         {
             _busy = false;
             RefreshDisplays();
+            if (restored) RememberCurrentBootLayout();
         }
     }
 
@@ -376,6 +396,23 @@ public partial class MainWindow : Window
     {
         if (_busy) return;
         if (_bootLayoutText.Length == 0) return;
+        bool currentIsDesktop;
+        try
+        {
+            currentIsDesktop = _controller.MatchesActive(_controller.Capture(),
+                _controller.Profiles.Single(x => x.Kind == DisplayProfileKind.Desktop));
+        }
+        catch (Exception ex)
+        {
+            SetStatus(UiStatusCatalog.Error(Loc.T("st_serious_h"), ex.Message), true);
+            return;
+        }
+        if (_settings.DesktopOnPowerOn && !currentIsDesktop)
+        {
+            SetStatus(UiStatusCatalog.Warning(Loc.T("boot_poweron"),
+                Loc.T("boot_poweron_need_desktop")), true);
+            return;
+        }
         string layout = _bootLayoutText;
         var activeIds = _bootActiveIds;
         string message = Loc.F("boot_dlg_l1", layout) + "\n" +
@@ -388,6 +425,7 @@ public partial class MainWindow : Window
             Loc.T("boot_dlg_heading"), message, Loc.T("boot_dlg_action"),
             _lastCapture is null ? null : _controller.DialogScreens(_lastCapture, activeIds)).ShowDialog() != true)
             return;
+        DisplayProfile? bootProfile = _lastCapture is null ? null : ProfileForCurrentBootLayout(_lastCapture);
         _busy = true;
         DisableActions();
         SetStatus(UiStatusCatalog.BootSaving);
@@ -395,6 +433,8 @@ public partial class MainWindow : Window
         {
             var result = await _controller.SaveCurrentBootLayoutAsync();
             LocalEventLog.Write("boot-layout-result", result.Outcome + ": " + result.Message);
+            if (result.Outcome == DisplayTransitionOutcome.AppliedConfirmed)
+                RememberBootChoice(bootProfile, layout);
             SetStatus(UiStatusCatalog.BootResult(result, layout), true);
         }
         catch (Exception ex)
@@ -591,6 +631,13 @@ public partial class MainWindow : Window
         try
         {
             await _controller.DeleteCustomAsync(profile);
+            if (_settings.BootProfileId?.Equals("custom:" + profile.Name, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                _settings.BootProfileId = null;
+                try { _settingsStore.Save(_settings); }
+                catch (Exception ex) { LocalEventLog.Write("boot-choice-delete-error", ex.GetType().Name + ": " + ex.Message); }
+                RefreshBootSaved();
+            }
             ReloadCustomProfiles();
             CustomNameMessage.Tag = "Success"; CustomNameMessage.Text = Loc.T("prof_deleted_msg");
             SetStatus(UiStatusCatalog.Success(Loc.T("st_deleted_h"), Loc.F("st_deleted_m", profile.Name)), true);
@@ -640,6 +687,15 @@ public partial class MainWindow : Window
         try
         {
             var renamed = await _controller.RenameCustomAsync(profile, newName);
+            if (_settings.BootProfileId?.Equals("custom:" + profile.Name, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                _settings.BootProfileId = "custom:" + renamed.Name;
+                _settings.BootLayoutText = _settings.BootLayoutText?.Replace(profile.Name, renamed.Name,
+                    StringComparison.OrdinalIgnoreCase);
+                try { _settingsStore.Save(_settings); }
+                catch (Exception ex) { LocalEventLog.Write("boot-choice-rename-error", ex.GetType().Name + ": " + ex.Message); }
+                RefreshBootSaved();
+            }
             ReloadCustomProfiles(renamed);
             SetRenameMode(false);
             SetStatus(UiStatusCatalog.Success(Loc.T("st_renamed_h"), $"'{profile.Name}' → '{renamed.Name}'"), true);
@@ -740,6 +796,7 @@ public partial class MainWindow : Window
             QuickCustomApplyButton.IsEnabled = MonitorApplyButton.IsEnabled = BootDesktopButton.IsEnabled =
             SaveCustomButton.IsEnabled = CustomRenameButton.IsEnabled = CustomDeleteButton.IsEnabled =
             CustomRenameSaveButton.IsEnabled = CustomRenameCancelButton.IsEnabled = false;
+        BootPowerOnCheck.IsEnabled = BootAutoCheck.IsEnabled = false;
         CustomName.IsEnabled = CustomProfiles.IsEnabled = QuickCustomProfiles.IsEnabled = false;
     }
 
@@ -793,7 +850,10 @@ public partial class MainWindow : Window
         LocSource.Instance.Refresh();
         InitPaletteBox();
         if (_settingsReady)
+        {
             VersionText.Text = Loc.F("version", System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "");
+            RefreshBootSaved();
+        }
         NavigateTo(_page);
         _statusHoldUntil = default;
         _currentStatus = UiStatusCatalog.Reading;
@@ -906,9 +966,11 @@ public partial class MainWindow : Window
     {
         _trayPopup?.Close();
         var popup = new TrayPopup(_trayDesktopActive, _trayConsoleActive, _trayConsoleAvailable, _busy,
+            _settings.DesktopOnPowerOn,
             show: Open,
             desktop: () => _ = RunProfileAsync(_controller.Profiles.Single(x => x.Kind == DisplayProfileKind.Desktop)),
             console: () => { Open(); _ = RunProfileAsync(_controller.Profiles.Single(x => x.Kind == DisplayProfileKind.Console)); },
+            shutdownDesktop: () => _ = ShutdownWithDesktopAsync(),
             exit: ExitApplication);
         popup.Closed += (_, _) => { if (ReferenceEquals(_trayPopup, popup)) _trayPopup = null; };
         _trayPopup = popup;

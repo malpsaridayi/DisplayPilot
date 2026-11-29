@@ -27,7 +27,7 @@ Uygulama kod imzalı olmadığından Windows SmartScreen ilk çalıştırmada uy
 - **Ekran eşleştirme** – her ekranı tanıyın, ad ve rol (Monitör veya Konsol/TV) verin. Aynı model monitörler; model adına, sıraya veya `\\.\DISPLAYx` adına değil, kayıtlı kimliğe göre ayrılır.
 - **Düzenler** – Çoklu Ekran, Konsol, monitörlerinizin herhangi bir alt kümesi ve mevcut düzenden kaydettiğiniz adlı özel düzenler. Özel profiller yeniden adlandırılabilir veya silinebilir.
 - **Güvenli geçiş** – ön doğrulama (`SDC_VALIDATE`), çalışan düzenin anlık görüntüsü, uygulama sonrası doğrulama ve bağımsız kurtarma süreci (`DisplayPilot.Recovery.exe`). Genel kurtarma kısayolu (varsayılan `Ctrl+Alt+Shift+F12`) geçişten önceki düzeni geri yükler.
-- **Açılış düzeni** – Windows'un açılışta kullandığı düzen yalnızca siz açıkça kaydettiğinizde değişir.
+- **Açılış düzeni** – başarıyla doğrulanan her seçim Windows açılış düzenine kaydedilir; normal Yeniden Başlat son seçilen modu oturum açma ekranında gösterir. İsteğe bağlı tepsi eylemi PC'yi kapatmadan önce üç monitör düzenini kaydeder; sonraki fiziksel açılış monitörlerde olur. Windows'un normal Kapat komutu bu ayrımı sağlamaz.
 - **Ses** – Konsol'a geçince TV'nin ses çıkışı seçilir; geri dönünce önceki çıkış geri gelir.
 - **Tepsi menüsü** – o anki düzeni gösteren ve tek tıkla geçiş sağlayan temalı açılır kart.
 - **Görünüm** – açık, koyu veya Windows'u izleyen tema, altı vurgu paleti ve beş dil (Türkçe, English, Deutsch, Français, Español); hepsi çalışırken değiştirilebilir.
@@ -64,7 +64,7 @@ Ekran görüntülerindeki cihaz model adları bulanıklaştırılmıştır. Aray
 
 - Varsayılan olarak kapalıdır. Yalnızca yerel ağda (özel adresler) HTTPS ile sunulur; internete hiçbir şey açılmaz.
 - Eşleşme için tek kullanımlık kod (3 dakika geçerli) **ve** bilgisayarda onayınız gerekir. Her telefonun kendi anahtarı vardır ve istediğiniz zaman kaldırılabilir.
-- Telefon düzen değiştirebilir ve önceki düzene dönebilir; açılış düzenini değiştiremez, profil silemez veya adlandıramaz, ekran eşleştiremez.
+- Telefon düzen değiştirebilir ve kurtarma isteyebilir; sonraki açılış davranışı seçilen politikaya bağlıdır. Telefon profil silemez veya adlandıramaz, ekran eşleştiremez.
 - Sayfa ilk dokunuşta tam ekrana geçer (üstteki düğmeyle açılıp kapanır). Bu bilgisayarda üretilen küçük bir yerel kök sertifikanın imzaladığı sertifikayı kullanır; tarayıcı bir kez kabul etmenizi ister. Adres çubuğu olmayan gerçek bir uygulama olarak yüklemek için sayfanın altındaki bağlantıdan yerel kök sertifikayı indirip Android'de **CA sertifikası** olarak kurun, sonra tarayıcı menüsünden **Uygulamayı yükle**'yi seçin. Kök yalnızca özel ağ adresleriyle sınırlıdır (name constraints) ve özel anahtarı bilgisayardan çıkmaz.
 - Windows Güvenlik Duvarı ilk seferde izin isteyebilir; özel ağlara izin verin.
 

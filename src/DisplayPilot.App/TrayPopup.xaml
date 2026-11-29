@@ -76,6 +76,13 @@
                     </Grid>
                 </Button>
                 <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Margin="4,6,4,6"/>
+                <Button x:Name="ShutdownDesktopItem" Style="{StaticResource TrayItem}" Click="ShutdownDesktop_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource TrayGlyph}" Text="&#xE7E8;" Foreground="{DynamicResource Warning}"/>
+                        <TextBlock Text="{l:Loc tray_shutdown_desktop}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Button>
+                <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Margin="4,6,4,6"/>
                 <Button x:Name="ExitItem" Style="{StaticResource TrayItem}" Click="Exit_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource TrayGlyph}" Text="&#xE7E8;" Foreground="{DynamicResource Danger}"/>

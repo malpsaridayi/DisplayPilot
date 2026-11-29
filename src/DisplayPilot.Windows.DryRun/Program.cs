@@ -2,9 +2,10 @@ using DisplayPilot.Windows;
 using DisplayPilot.Core;
 
 if (!((args.Length == 1 && args[0] is "--inspect" or "--dump-paths" or "--inspect-database" or "--validate-current" or "--validate-hdmi-candidate" or "--session-check") ||
-      (args.Length == 2 && args[0] is "--save-snapshot" or "--check-profiles" or "--preview-console")))
+      (args.Length == 2 && args[0] is "--save-snapshot" or "--check-profiles" or "--preview-console") ||
+      (args.Length == 3 && args[0] == "--preview-console-snapshot")))
 {
-    Console.Error.WriteLine("Usage: DisplayPilot.Windows.DryRun --inspect|--dump-paths|--inspect-database|--validate-current|--validate-hdmi-candidate|--session-check|--save-snapshot <file>|--check-profiles <file>|--preview-console <file>");
+    Console.Error.WriteLine("Usage: DisplayPilot.Windows.DryRun --inspect|--dump-paths|--inspect-database|--validate-current|--validate-hdmi-candidate|--session-check|--save-snapshot <file>|--check-profiles <file>|--preview-console <profiles>|--preview-console-snapshot <profiles> <snapshot>");
     return 1;
 }
 try
@@ -63,6 +64,16 @@ try
         var preview = new DisplayTransitionCoordinator().Preview(profile, document.Identities);
         Console.WriteLine($"Console preview: {preview.Outcome} — {preview.Message}");
         return preview.Outcome == DisplayTransitionOutcome.PreviewValid ? 0 : 2;
+    }
+    if (args[0] == "--preview-console-snapshot")
+    {
+        var document = await new JsonProfileStore(args[1]).LoadAsync();
+        var profile = document.Profiles.Single(x => x.Kind == DisplayProfileKind.Console);
+        var saved = NativeTopologySnapshotCodec.Read(args[2]);
+        var proposal = new DisplayConfigProposalBuilder().RestoreSavedProfile(capture,
+            saved, profile, document.Identities);
+        new NativeDisplayConfigAdapter().Validate(proposal);
+        Console.WriteLine("SDC_VALIDATE accepted the temporary Console snapshot. No apply was requested.");
     }
     return 0;
 }

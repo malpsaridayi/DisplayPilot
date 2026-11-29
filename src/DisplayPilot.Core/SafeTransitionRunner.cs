@@ -62,7 +62,7 @@ public sealed class SafeTransitionRunner
                 throw new InvalidOperationException("Topology changed before saving.");
             await steps.CommitConfirmationAsync();
             return new(SafeTransitionOutcome.Confirmed, confirmationWindow is null
-                ? "Configuration verified and saved." : "Configuration confirmed.");
+                ? "Configuration verified." : "Configuration confirmed.");
         }
         catch (Exception ex)
         {

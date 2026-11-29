@@ -55,6 +55,21 @@ public partial class MainWindow
             new RemoteStatus(_currentStatus.Kind.ToString(), _currentStatus.Heading, _currentStatus.Message), HotkeyText());
     }
 
+    /// <summary>"desktop", "console" veya "custom:ad" kimliğinden profili bulur.</summary>
+    private DisplayProfile? FindProfile(string id) => id switch
+    {
+        "desktop" => _controller.Profiles.FirstOrDefault(x => x.Kind == DisplayProfileKind.Desktop),
+        "console" => _controller.Profiles.FirstOrDefault(x => x.Kind == DisplayProfileKind.Console),
+        _ when id.StartsWith("custom:", StringComparison.Ordinal) => _controller.Profiles.FirstOrDefault(x =>
+            x.Kind == DisplayProfileKind.Custom && x.Name.Equals(id[7..], StringComparison.OrdinalIgnoreCase)),
+        _ => null
+    };
+
+    private bool SafeMatchesCapture(TopologyCapture capture, DisplayProfile profile)
+    {
+        try { return _controller.MatchesActive(capture, profile); } catch { return false; }
+    }
+
     private bool SafeMatches(DisplayProfile profile)
     {
         try { return _controller.MatchesActive(_lastCapture!, profile); } catch { return false; }
@@ -70,14 +85,7 @@ public partial class MainWindow
             return new(false, "Warning", Loc.T("st_setup_needed_h"), Loc.T("remote_not_ready"));
         if (_busy)
             return new(false, "Warning", Loc.T("st_rejected_h"), Loc.T("remote_busy"));
-        DisplayProfile? profile = id switch
-        {
-            "desktop" => _controller.Profiles.FirstOrDefault(x => x.Kind == DisplayProfileKind.Desktop),
-            "console" => _controller.Profiles.FirstOrDefault(x => x.Kind == DisplayProfileKind.Console),
-            _ when id.StartsWith("custom:", StringComparison.Ordinal) => _controller.Profiles.FirstOrDefault(x =>
-                x.Kind == DisplayProfileKind.Custom && x.Name.Equals(id[7..], StringComparison.OrdinalIgnoreCase)),
-            _ => null
-        };
+        DisplayProfile? profile = FindProfile(id);
         if (profile is null)
             return new(false, "Warning", Loc.T("st_rejected_h"), Loc.T("remote_unknown"));
         await RunProfileAsync(profile);

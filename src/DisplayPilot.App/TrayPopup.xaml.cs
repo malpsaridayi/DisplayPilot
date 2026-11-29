@@ -12,14 +12,15 @@ namespace DisplayPilot.App;
 /// </summary>
 internal partial class TrayPopup : Window
 {
-    private readonly Action _show, _desktop, _console, _exit;
+    private readonly Action _show, _desktop, _console, _shutdownDesktop, _exit;
     private bool _closing;
 
     internal TrayPopup(bool desktopActive, bool consoleActive, bool consoleAvailable, bool busy,
-        Action show, Action desktop, Action console, Action exit)
+        bool shutdownDesktopAvailable, Action show, Action desktop, Action console,
+        Action shutdownDesktop, Action exit)
     {
         InitializeComponent();
-        _show = show; _desktop = desktop; _console = console; _exit = exit;
+        _show = show; _desktop = desktop; _console = console; _shutdownDesktop = shutdownDesktop; _exit = exit;
         MultiItem.Tag = desktopActive ? "Active" : null;
         MultiCheck.Visibility = desktopActive ? Visibility.Visible : Visibility.Collapsed;
         ConsoleItem.Visibility = consoleAvailable ? Visibility.Visible : Visibility.Collapsed;
@@ -27,6 +28,8 @@ internal partial class TrayPopup : Window
         ConsoleCheck.Visibility = consoleActive ? Visibility.Visible : Visibility.Collapsed;
         MultiItem.IsEnabled = !busy;
         ConsoleItem.IsEnabled = !busy;
+        ShutdownDesktopItem.Visibility = shutdownDesktopAvailable ? Visibility.Visible : Visibility.Collapsed;
+        ShutdownDesktopItem.IsEnabled = !busy;
         Deactivated += (_, _) => CloseOnce();
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; CloseOnce(); } };
     }
@@ -70,6 +73,7 @@ internal partial class TrayPopup : Window
     private void Show_Click(object sender, RoutedEventArgs e) => Run(_show);
     private void Multi_Click(object sender, RoutedEventArgs e) { if (MultiItem.Tag is not "Active") Run(_desktop); else CloseOnce(); }
     private void Console_Click(object sender, RoutedEventArgs e) { if (ConsoleItem.Tag is not "Active") Run(_console); else CloseOnce(); }
+    private void ShutdownDesktop_Click(object sender, RoutedEventArgs e) => Run(_shutdownDesktop);
     private void Exit_Click(object sender, RoutedEventArgs e) => Run(_exit);
 
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint hwnd);

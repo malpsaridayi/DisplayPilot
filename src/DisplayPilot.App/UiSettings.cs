@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows.Input;
@@ -20,6 +20,17 @@ internal sealed class UiSettings
     /// <summary>Telefondan uzaktan kontrol (yerel ağ). Varsayılan kapalı.</summary>
     public bool RemoteEnabled { get; set; }
     public int RemotePort { get; set; } = 47831;
+    /// <summary>Son başarılı ekran seçimi: desktop, console, custom:ad veya monitor-selection.</summary>
+    public string? BootProfileId { get; set; }
+    /// <summary>Monitör alt kümesi için doğrulanmış mantıksal ekran kimlikleri.</summary>
+    public List<string> BootMonitorIds { get; set; } = [];
+    public string? BootPrimaryId { get; set; }
+    /// <summary>Son başarılı seçimin kısa açıklaması (arayüzde gösterilir).</summary>
+    public string? BootLayoutText { get; set; }
+    /// <summary>Uygulama Windows ile başlayınca kayıtlı açılış düzeni kendiliğinden uygulansın mı?</summary>
+    public bool BootAutoApply { get; set; } = true;
+    /// <summary>DisplayPilot kapatma eylemi Masaüstü'nü kaydeder; normal yeniden başlatma son seçimi korur.</summary>
+    public bool DesktopOnPowerOn { get; set; }
 
     internal string HotkeyLabel => $"{(ModifierKeys)HotkeyModifiers}+{(Key)HotkeyKey}";
 }
@@ -51,39 +62,7 @@ internal sealed class UiSettingsStore
         File.Move(temp, _path, true);
     }
 
-    internal static void SetStartup(bool enabled)
-    {
-        string startupFolder = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-        string shortcutPath = Path.Combine(startupFolder, "DisplayPilot Auto Start.lnk");
-        if (enabled)
-        {
-            Directory.CreateDirectory(startupFolder);
-            var shellType = Type.GetTypeFromProgID("WScript.Shell")
-                ?? throw new InvalidOperationException("Windows Başlangıç kısayolu oluşturulamıyor.");
-            object shell = Activator.CreateInstance(shellType)!;
-            try
-            {
-                dynamic shortcut = shellType.InvokeMember("CreateShortcut",
-                    System.Reflection.BindingFlags.InvokeMethod, null, shell, [shortcutPath])!;
-                try
-                {
-                    shortcut.TargetPath = Environment.ProcessPath
-                        ?? throw new InvalidOperationException("Uygulama yolu bulunamadı.");
-                    shortcut.Arguments = "--startup";
-                    shortcut.WorkingDirectory = AppContext.BaseDirectory;
-                    shortcut.Description = "DisplayPilot tepside başlat";
-                    shortcut.Save();
-                }
-                finally { Marshal.FinalReleaseComObject(shortcut); }
-            }
-            finally { Marshal.FinalReleaseComObject(shell); }
-        }
-        else if (File.Exists(shortcutPath)) File.Delete(shortcutPath);
+    internal static bool EnsureStartup(bool installedCopy) => StartupRegistration.Ensure(installedCopy);
 
-        // Remove the older Run registration so a user session starts one instance.
-        using var key = Registry.CurrentUser.OpenSubKey(
-            @"Software\Microsoft\Windows\CurrentVersion\Run", writable: true)
-            ?? throw new InvalidOperationException("Windows başlangıç ayarına erişilemiyor.");
-        key.DeleteValue("DisplayPilot", throwOnMissingValue: false);
-    }
+    internal static void SetStartup(bool enabled) => StartupRegistration.Set(enabled);
 }

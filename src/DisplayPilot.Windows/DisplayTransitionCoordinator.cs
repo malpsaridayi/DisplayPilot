@@ -35,7 +35,8 @@ public sealed class DisplayTransitionCoordinator
     internal async Task<DisplayTransitionExecutionResult> ApplyVerifiedAsync(
         DisplayProfile profile, IReadOnlyList<DisplayIdentity> identities,
         SavedNativeTopology? savedDesktop, string recoveryExecutable,
-        Action<string>? onSnapshotReady = null, CancellationToken cancellationToken = default)
+        Action<string>? onSnapshotReady = null, bool persistToDatabase = true,
+        CancellationToken cancellationToken = default)
     {
         if (!await _gate.WaitAsync(0, cancellationToken))
             return new(DisplayTransitionOutcome.Rejected, "Another transition is in progress.");
@@ -47,7 +48,7 @@ public sealed class DisplayTransitionCoordinator
             _adapter.ValidateCurrent(current);
             var proposal = Prepare(current, profile, identities, savedDesktop);
             steps = new NativeSteps(_adapter, proposal, SavedNativeTopology.FromCapture(current),
-                recoveryExecutable, onSnapshotReady);
+                recoveryExecutable, onSnapshotReady, persistToDatabase: persistToDatabase);
             var result = await new SafeTransitionRunner().RunVerifiedAsync(steps, cancellationToken);
             var outcome = result.Outcome switch
             {
@@ -71,7 +72,8 @@ public sealed class DisplayTransitionCoordinator
 
     internal async Task<DisplayTransitionExecutionResult> RestorePreviousAsync(
         SavedNativeTopology previous, IReadOnlyList<DisplayIdentity> identities,
-        string recoveryExecutable, CancellationToken cancellationToken = default)
+        string recoveryExecutable, bool persistToDatabase = true,
+        CancellationToken cancellationToken = default)
     {
         if (!await _gate.WaitAsync(0, cancellationToken))
             return new(DisplayTransitionOutcome.Rejected, "Another transition is in progress.");
@@ -87,7 +89,7 @@ public sealed class DisplayTransitionCoordinator
             if (_adapter.Matches(proposal))
                 return new(DisplayTransitionOutcome.Rejected, "The previous display layout is already active.");
             steps = new NativeSteps(_adapter, proposal, SavedNativeTopology.FromCapture(current),
-                recoveryExecutable, null);
+                recoveryExecutable, null, persistToDatabase: persistToDatabase);
             var result = await new SafeTransitionRunner().RunVerifiedAsync(steps, cancellationToken);
             var outcome = result.Outcome switch
             {
@@ -182,6 +184,8 @@ public sealed class DisplayTransitionCoordinator
         ArgumentNullException.ThrowIfNull(identities);
         return profile.Kind switch
         {
+            DisplayProfileKind.Console when savedDesktop is not null =>
+                _builder.RestoreSavedProfile(current, savedDesktop, profile, identities),
             DisplayProfileKind.Console => _builder.ForConsole(current, profile, identities),
             DisplayProfileKind.Desktop when savedDesktop is not null =>
                 _builder.RestoreSavedProfile(current, savedDesktop, profile, identities),
@@ -204,11 +208,13 @@ public sealed class DisplayTransitionCoordinator
         private readonly string _recoveryExecutable;
         private readonly Action<string>? _onSnapshotReady;
         private readonly bool _persistenceOnly;
+        private readonly bool _persistToDatabase;
         private RecoveryGuard? _guard;
 
         internal NativeSteps(NativeDisplayConfigAdapter adapter, DisplayConfigProposal proposal,
             SavedNativeTopology before, string recoveryExecutable,
-            Action<string>? onSnapshotReady, bool persistenceOnly = false)
+            Action<string>? onSnapshotReady, bool persistenceOnly = false,
+            bool persistToDatabase = true)
         {
             _adapter = adapter;
             _proposal = proposal;
@@ -216,6 +222,7 @@ public sealed class DisplayTransitionCoordinator
             _recoveryExecutable = recoveryExecutable;
             _onSnapshotReady = onSnapshotReady;
             _persistenceOnly = persistenceOnly;
+            _persistToDatabase = persistToDatabase;
         }
         internal string? SnapshotPath => _guard?.SnapshotPath;
         public Task ValidateAsync(CancellationToken cancellationToken)
@@ -244,9 +251,9 @@ public sealed class DisplayTransitionCoordinator
             throw new InvalidOperationException("This transition has no visual confirmation step.");
         public Task CommitConfirmationAsync()
         {
-            // Windows'un kalıcı (açılış) ekran kaydı yalnızca kullanıcı "Mevcut düzeni açılış için kaydet"
-            // dediğinde (persistenceOnly) yazılır. Normal geçişler yalnızca çalışan oturumu değiştirir.
-            if (_persistenceOnly) _adapter.PersistVerifiedCurrent(_proposal);
+            // Politika izin veriyorsa yalnız doğrulanmış geçiş açılış kaydına yazılır.
+            // Kaydetme başarısızsa bağımsız kurtarma hâlâ devrededir.
+            if (_persistToDatabase) _adapter.PersistVerifiedCurrent(_proposal);
             _guard!.Confirm();
             return Task.CompletedTask;
         }

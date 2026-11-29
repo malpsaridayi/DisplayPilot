@@ -624,12 +624,14 @@
                         <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
                             <StackPanel>
                                 <Grid Margin="0,0,0,14">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE7F4;" FontSize="26" Foreground="{DynamicResource Accent}"
                                                VerticalAlignment="Top" Margin="0,2,14,0"/>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{l:Loc boot_heading}" Style="{StaticResource SectionHeading}"/>
                                     </StackPanel>
+                                    <TextBlock Grid.Column="2" x:Name="BootSavedText" Style="{StaticResource MutedText}" HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" TextAlignment="Right" TextTrimming="CharacterEllipsis" Margin="16,0,0,0"/>
                                 </Grid>
                                 <Button x:Name="BootDesktopButton" Content="{l:Loc boot_save_button}"
                                         HorizontalAlignment="Left" Click="BootDesktop_Click"/>
@@ -641,6 +643,24 @@
                                         <TextBlock Grid.Column="1" x:Name="BootAvailabilityText" Text="" Style="{StaticResource MutedText}"/>
                                     </Grid>
                                 </Border>
+                                <CheckBox x:Name="BootAutoCheck" Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0"
+                                          Checked="BootAuto_Changed" Unchecked="BootAuto_Changed"
+                                          AutomationProperties.Name="{l:Loc boot_auto}">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Loc boot_auto}" FontSize="15" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="BootAutoDescription" Text="{l:Loc boot_auto_desc}"
+                                                   Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="BootPowerOnCheck" Style="{StaticResource ToggleSwitch}" Margin="0,14,0,0"
+                                          Checked="BootPowerOn_Changed" Unchecked="BootPowerOn_Changed"
+                                          AutomationProperties.Name="{l:Loc boot_poweron}">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:Loc boot_poweron}" FontSize="15" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{l:Loc boot_poweron_desc}" Style="{StaticResource MutedText}"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </CheckBox>
                             </StackPanel>
                         </Border>
                     </StackPanel>

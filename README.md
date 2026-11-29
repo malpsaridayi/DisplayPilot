@@ -27,7 +27,7 @@ The executables are not code-signed, so Windows SmartScreen may warn on first ru
 - **Display pairing** – identify each display, give it a name and a role (Monitor or Console/TV). Identical monitor models are told apart by their stored identity, not by model name, order or `\\.\DISPLAYx`.
 - **Layouts** – Multi-Screen, Console, any subset of your monitors, and named custom layouts you save from the current setup. Custom profiles can be renamed or deleted.
 - **Safe transitions** – pre-validation (`SDC_VALIDATE`), a snapshot of the working layout, post-apply verification and an independent recovery process (`DisplayPilot.Recovery.exe`). A global recovery hotkey (default `Ctrl+Alt+Shift+F12`) restores the layout from before the switch.
-- **Startup layout** – the layout Windows boots into is only changed when *you* save it explicitly.
+- **Startup layout** – each verified selection becomes the Windows startup layout, including the sign-in screen after a normal Restart. The optional tray action saves the three-monitor layout before shutting down so the next physical power-on starts on the monitors. A normal Windows Shut down does not provide this distinction.
 - **Audio** – switching to Console selects the TV's audio output; switching back restores the previous one.
 - **Tray menu** – a themed pop-up with the current layout and one-click switching.
 - **Appearance** – light, dark or follow-Windows themes, six accent palettes, and five languages (Türkçe, English, Deutsch, Français, Español), all switchable at runtime.
@@ -64,7 +64,7 @@ Turn on **Remote control** in *Settings & Recovery*, scan the QR code with your 
 
 - Off by default. Served over HTTPS on your local network only (private addresses); nothing is exposed to the internet.
 - Pairing needs a one-time code (valid for 3 minutes) **and** your approval on the PC. Each phone gets its own key that you can remove at any time.
-- A phone can switch layouts and restore the previous one. It cannot change the startup layout, delete or rename profiles, or pair displays.
+- A phone can switch layouts and request recovery; the next startup follows the selected policy. It cannot delete or rename profiles or pair displays.
 - The page opens full screen on your first tap (toggle with the button at the top). It uses a certificate from a small local CA generated on this PC, so the browser asks you to accept it once. To run it as a real installed app without the address bar, download the local CA certificate from the link at the bottom of the page, install it on Android as a **CA certificate**, then choose **Install app** in the browser menu. The CA is restricted (name constraints) to private network addresses and its private key never leaves the PC.
 - Windows Firewall may ask for permission the first time; allow private networks.
 

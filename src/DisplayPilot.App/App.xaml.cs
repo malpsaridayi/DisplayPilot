@@ -11,12 +11,17 @@ public partial class App : System.Windows.Application
     private bool _ownsMutex;
     private volatile bool _exiting;
 
+    /// <summary>Uygulama Windows oturumu açılırken (--startup) başlatıldıysa true.</summary>
+    internal static bool LaunchedAtLogin { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         _mutex = new Mutex(true, @"Local\DisplayPilot.App.SingleInstance", out _ownsMutex);
         if (!_ownsMutex)
         {
+            // Oturum açılışında ikinci kez tetiklenirse (görev + eski kısayol) var olan pencereyi açmaz.
+            if (e.Args.Contains("--startup", StringComparer.OrdinalIgnoreCase)) { Shutdown(); return; }
             try
             {
                 using var signal = EventWaitHandle.OpenExisting(@"Local\DisplayPilot.App.Show");
@@ -46,10 +51,20 @@ public partial class App : System.Windows.Application
         ThemeManager.Apply(ThemeManager.Parse(Environment.GetEnvironmentVariable("DISPLAYPILOT_THEME") ?? startup.Theme),
             Environment.GetEnvironmentVariable("DISPLAYPILOT_PALETTE") ?? startup.Palette ?? "mint");
         ThemeManager.WatchSystem();
+        LaunchedAtLogin = e.Args.Contains("--startup", StringComparer.OrdinalIgnoreCase);
         var window = new MainWindow();
         MainWindow = window;
-        window.Show();
-        if (e.Args.Contains("--startup", StringComparer.OrdinalIgnoreCase)) window.Hide();
+        if (LaunchedAtLogin)
+        {
+            // Windows ile başlarken arka planda (tepside) açılır: pencere hiç görünmez, yalnızca tepsi simgesi belirir.
+            window.Opacity = 0;
+            window.ShowInTaskbar = false;
+            window.Show();
+            window.Hide();
+            window.Opacity = 1;
+            window.ShowInTaskbar = true;
+        }
+        else window.Show();
         _ = Task.Run(() =>
         {
             while (!_exiting)

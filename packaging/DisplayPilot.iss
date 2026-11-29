@@ -1,7 +1,7 @@
-﻿; DisplayPilot kurulum sihirbazı (Inno Setup 6).
-; Derleme: ISCC.exe /DSourceDir=<portable klasörü> /DAppVersion=1.3.0 /O<çıktı klasörü> DisplayPilot.iss
+; DisplayPilot kurulum sihirbazı (Inno Setup 6).
+; Derleme: ISCC.exe /DSourceDir=<portable klasörü> /DAppVersion=1.4.4 /O<çıktı klasörü> DisplayPilot.iss
 #ifndef AppVersion
-  #define AppVersion "1.3.0"
+  #define AppVersion "1.4.4"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\release\DisplayPilot-" + AppVersion + "-portable"
@@ -55,6 +55,8 @@ Source: "{#SourceDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\DisplayPilot"; Filename: "{app}\DisplayPilot.App.exe"
 Name: "{autodesktop}\DisplayPilot"; Filename: "{app}\DisplayPilot.App.exe"; Tasks: desktopicon
+; "Windows ile başlat" açıksa kısayol güncellemede yeni yola çevrilir (yoksa oluşturulmaz).
+Name: "{userstartup}\DisplayPilot Auto Start"; Filename: "{app}\DisplayPilot.App.exe"; Parameters: "--startup"; Check: StartupShortcutExists
 
 [Run]
 Filename: "{app}\DisplayPilot.App.exe"; Description: "{cm:LaunchProgram,DisplayPilot}"; Flags: nowait postinstall skipifsilent
@@ -62,11 +64,20 @@ Filename: "{app}\DisplayPilot.App.exe"; Description: "{cm:LaunchProgram,DisplayP
 ; Uygulama içi güncelleme sessiz kurulum sonunda DisplayPilot'u yeniden açar (/RELAUNCH=1).
 Filename: "{app}\DisplayPilot.App.exe"; Flags: nowait; Check: ShouldRelaunch
 
+[UninstallRun]
+; Oturum açılışında başlatan zamanlanmış görevi kaldırır (varsa).
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""DisplayPilot Auto Start"" /F"; Flags: runhidden; RunOnceId: "DelStartupTask"
+
 [UninstallDelete]
 ; Uygulamanın "Windows ile başlat" ayarının oluşturduğu kısayol. Profiller ve ayarlar (%LOCALAPPDATA%\DisplayPilot) korunur.
 Type: files; Name: "{userstartup}\DisplayPilot Auto Start.lnk"
 
 [Code]
+function StartupShortcutExists: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{userstartup}\DisplayPilot Auto Start.lnk'));
+end;
+
 function ShouldRelaunch: Boolean;
 begin
   Result := ExpandConstant('{param:RELAUNCH|0}') = '1';

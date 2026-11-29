@@ -30,11 +30,12 @@ internal static class UiStatusCatalog
         new(UiStatusKind.Working, Loc.T("st_applying_h"), Loc.F("st_applying_m", name));
     internal static UiStatus PreviewRejected(string reason) =>
         new(UiStatusKind.Warning, Loc.T("st_rejected_h"), reason);
-    internal static UiStatus TransitionResult(string name, DisplayTransitionExecutionResult result) =>
+    internal static UiStatus TransitionResult(string name, DisplayTransitionExecutionResult result,
+        bool persistedToWindows = true) =>
         result.Outcome switch
         {
             DisplayTransitionOutcome.AppliedConfirmed => new(UiStatusKind.Success, Loc.T("st_confirmed_h"),
-                Loc.F("st_confirmed_m", name)),
+                Loc.F(persistedToWindows ? "st_confirmed_m" : "st_confirmed_restart_m", name)),
             DisplayTransitionOutcome.RolledBack => new(UiStatusKind.Recovery, Loc.T("st_rolledback_h"),
                 Loc.T("st_rolledback_m")),
             DisplayTransitionOutcome.RecoveryFailed => new(UiStatusKind.Error, Loc.T("st_rollfail_h"),

@@ -1,4 +1,4 @@
-# DisplayPilot 1.4.2 — kullanım
+# DisplayPilot 1.4.4 — kullanım
 
 ## Kurulum
 
@@ -10,9 +10,11 @@ Taşınabilir kullanım için ZIP'i çıkardığınız klasördeki `DisplayPilot
 
 ## Geçiş
 
-Çoklu Ekran, eşleştirdiğiniz tüm monitörleri açar. Monitör Seçimi ile sol, orta ve sağ monitörlerin herhangi bir boş olmayan alt kümesini uygulayabilirsiniz. Yalnız orta veya başka bir monitör alt kümesi açıkken de doğrudan Konsol'a geçebilirsiniz. Konsol TV/HDMI hazırlık penceresi açmadan başlar. TV'nin açık ve PC'ye bağlı girişte olması kullanıcı tarafından sağlanır; uygulama fiziksel TV durumunu algılayamaz. Geçişler yalnızca çalışan oturumun düzenini değiştirir; Windows'un kayıtlı açılış düzenini değiştirmez. Süreli görüntü onayı yoktur.
+Çoklu Ekran, eşleştirdiğiniz tüm monitörleri açar. Monitör Seçimi ile sol, orta ve sağ monitörlerin herhangi bir boş olmayan alt kümesini uygulayabilirsiniz. Yalnız orta veya başka bir monitör alt kümesi açıkken de doğrudan Konsol'a geçebilirsiniz. Konsol TV/HDMI hazırlık penceresi açmadan başlar. TV'nin açık ve PC'ye bağlı girişte olması kullanıcı tarafından sağlanır; uygulama fiziksel TV durumunu algılayamaz. Varsayılan olarak başarıyla doğrulanan her geçiş Windows açılış düzenini de seçilen moda günceller. Süreli görüntü onayı yoktur.
 
-Windows açılış düzenini yalnızca siz belirlersiniz: istediğiniz düzen etkinken **Ayarlar ve Kurtarma** bölümündeki **Mevcut düzeni açılış için kaydet** düğmesini kullanın (bir veya birkaç monitör, Konsol veya özel düzen olabilir). Açılan karar penceresi neyin kaydedileceğini gösterir. Kaydedilen düzen, siz yenisini kaydedene kadar Windows'un açılış düzeni olarak kalır; sonraki geçişler onu değiştirmez. Fiziksel TV/monitör güç ve kablo durumları açılış davranışını etkileyebilir.
+Son başarılı seçiminiz (Çoklu Ekran, Konsol, monitör alt kümesi veya özel profil) sonraki açılışın hedefidir. Windows ayarlarından elle oluşturduğunuz bir düzeni de kaydetmek isterseniz **Ayarlar ve Kurtarma** bölümündeki **Mevcut düzeni açılış için kaydet** düğmesini kullanın. Sonraki başarılı DisplayPilot geçişi bu kaydı yeni modla günceller. Windows farklı bir düzende açılırsa ve **Windows ile başlat** ile **Oturum açınca son seçilen düzeni uygula** açıksa DisplayPilot oturum açıldığında son seçimi yeniden uygular. Fiziksel TV/monitör güç ve kablo durumları açılış davranışını etkileyebilir.
+
+**Monitörlerde açılacak şekilde kapatma eylemini göster** açıkken tepsi menüsünde ayrı bir kapatma komutu görünür. Başarılı normal mod geçişleri, seçilen düzeni Windows açılış kaydına da yazar. Bu yüzden Windows'un normal **Yeniden Başlat** komutu son seçilen düzeni oturum açma ekranında kullanır. TV'de çalışırken bilgisayarı üç monitörle açılacak biçimde kapatmak için tepsideki **Monitörlerde açılacak şekilde kapat** komutunu seçin. Bu komut üç monitör düzenini uygular, açılış kaydını doğrular ve yalnız başarılıysa Windows'a normal kapatma isteği gönderir. Önce açık işlerinizi kaydedin; varsayılan odaklı iptal seçeneğiyle vazgeçebilirsiniz. Windows'un normal **Kapat** komutu TV modunda kullanılırsa açılış ekranının TV'de görünmesi mümkündür; özel komutu kullanın. Fiziksel TV'nin açık ve doğru HDMI girişinde olması Konsol düzeni için hâlâ gereklidir. Kapatma başka bir uygulama tarafından engellenirse monitörler açık kalır; tekrar Konsol'a geçebilirsiniz.
 
 Konsol görüntü yolları doğrulanınca TV ses çıkışı seçilir. Masaüstü'ne döndüğünüzde önceki ses çıkışı geri gelir. TV'nin fiziksel gücü veya HDMI kaynağı uygulama tarafından otomatik değiştirilmez. Steam Big Picture ve Google Home entegrasyonu etkin değildir.
 
@@ -26,7 +28,7 @@ Uygulama hata, uyarı ve geri alma olaylarını kendiliğinden yalnızca bu bilg
 
 ## Windows ile başlatma ve çıkış
 
-**Ayarlar ve Kurtarma** bölümünde **Windows oturumunda otomatik başlat** seçilebilir. Başlangıçta uygulama tepside açılır; ekran profili kendiliğinden uygulanmaz. Pencerenin X düğmesi uygulamayı tepsiye gizler. Tamamen kapatmak için tepsi simgesi > **Çıkış** yolunu kullanın.
+**Ayarlar ve Kurtarma** bölümünde **Windows oturumunda otomatik başlat** seçilebilir. Başlangıçta uygulama tepside açılır ve açılış politikasını uygular. Pencerenin X düğmesi uygulamayı tepsiye gizler. Tamamen kapatmak için tepsi simgesi > **Çıkış** yolunu kullanın.
 
 ## Telefondan kontrol (isteğe bağlı)
 

@@ -22,6 +22,7 @@ internal sealed class DisplayPilotController
     internal IReadOnlyList<DisplayIdentity> Identities => _document.Identities;
     internal string RecoveryExecutable => Path.Combine(AppContext.BaseDirectory, "DisplayPilot.Recovery.exe");
     internal string PreviousWorkingSnapshot => Path.Combine(_directory, "last-working.bin");
+    private string ConsoleSnapshot => Path.Combine(_directory, "last-console.bin");
 
     internal async Task InitializeAsync()
     {
@@ -132,6 +133,9 @@ internal sealed class DisplayPilotController
             NativeTopologySnapshotCodec.Write(snapshot, SavedNativeTopology.FromCapture(capture));
             File.WriteAllText(Path.Combine(_directory, "last-desktop-snapshot.txt"), snapshot);
         }
+        else if (_document.Profiles.FirstOrDefault(x => x.Kind == DisplayProfileKind.Console) is { } console &&
+            MatchesActive(capture, console))
+            NativeTopologySnapshotCodec.Write(ConsoleSnapshot, SavedNativeTopology.FromCapture(capture));
         return capture;
     }
 
@@ -241,36 +245,54 @@ internal sealed class DisplayPilotController
                 profile.ActiveScreenIds.Contains(x.ScreenId!, StringComparer.OrdinalIgnoreCase));
     }
 
-    internal DisplayTransitionExecutionResult Preview(DisplayProfile profile)
+    internal bool HasConsoleSnapshot
     {
-        SavedNativeTopology? saved = profile.Kind == DisplayProfileKind.Console ? null : LoadSaved(profile);
+        get
+        {
+            try { return File.Exists(ConsoleSnapshot) && NativeTopologySnapshotCodec.Read(ConsoleSnapshot) is not null; }
+            catch (Exception ex) when (ex is IOException or InvalidDataException) { return false; }
+        }
+    }
+
+    internal DisplayTransitionExecutionResult Preview(DisplayProfile profile, bool temporaryConsole = false)
+    {
+        SavedNativeTopology? saved = profile.Kind == DisplayProfileKind.Console
+            ? temporaryConsole ? LoadConsole() : null : LoadSaved(profile);
+        if (profile.Kind == DisplayProfileKind.Console && temporaryConsole && saved is null)
+            return new(DisplayTransitionOutcome.Rejected, Loc.T("ctl_no_console_snapshot"));
         return _transitions.Preview(profile, _document.Identities, saved);
     }
 
-    internal async Task<DisplayTransitionExecutionResult> SwitchAsync(DisplayProfile profile)
+    internal async Task<DisplayTransitionExecutionResult> SwitchAsync(DisplayProfile profile,
+        bool persistToDatabase = true)
     {
         var current = _reader.Capture();
         if (MatchesActive(current, profile))
             return new(DisplayTransitionOutcome.Rejected, Loc.T("ctl_already_active"));
-        SavedNativeTopology? saved = profile.Kind == DisplayProfileKind.Console ? null : LoadSaved(profile);
+        SavedNativeTopology? saved = profile.Kind == DisplayProfileKind.Console
+            ? persistToDatabase ? null : LoadConsole() : LoadSaved(profile);
+        if (profile.Kind == DisplayProfileKind.Console && !persistToDatabase && saved is null)
+            return new(DisplayTransitionOutcome.Rejected, Loc.T("ctl_no_console_snapshot"));
         if (profile.Kind != DisplayProfileKind.Console && saved is null)
             return new(DisplayTransitionOutcome.Rejected, Loc.T("ctl_no_snapshot"));
         return await _transitions.ApplyVerifiedAsync(profile, _document.Identities,
             saved, RecoveryExecutable,
             onSnapshotReady: path => NativeTopologySnapshotCodec.Write(
-                PreviousWorkingSnapshot, NativeTopologySnapshotCodec.Read(path)));
+                PreviousWorkingSnapshot, NativeTopologySnapshotCodec.Read(path)),
+            persistToDatabase: persistToDatabase);
     }
 
-    internal Task<DisplayTransitionExecutionResult> RestorePreviousAsync()
+    internal Task<DisplayTransitionExecutionResult> RestorePreviousAsync(bool persistToDatabase = true)
     {
-        SavedNativeTopology? previous = File.Exists(PreviousWorkingSnapshot)
-            ? NativeTopologySnapshotCodec.Read(PreviousWorkingSnapshot)
-            : LoadSaved(_document.Profiles.Single(x => x.Kind == DisplayProfileKind.Desktop));
+        // Kurtarma her zaman son çalışan Çoklu Ekran düzenine döner (önceki düzene değil): TV açıkken "önceki" yine TV olabilir.
+        // Kayıtlı Çoklu Ekran düzeni yoksa son çalışan düzene düşülür.
+        SavedNativeTopology? previous = LoadSaved(_document.Profiles.Single(x => x.Kind == DisplayProfileKind.Desktop))
+            ?? (File.Exists(PreviousWorkingSnapshot) ? NativeTopologySnapshotCodec.Read(PreviousWorkingSnapshot) : null);
         if (previous is null)
             return Task.FromResult(new DisplayTransitionExecutionResult(DisplayTransitionOutcome.Rejected,
                 Loc.T("ctl_no_prev")));
         return _transitions.RestorePreviousAsync(previous,
-            _document.Identities, RecoveryExecutable);
+            _document.Identities, RecoveryExecutable, persistToDatabase);
     }
 
     /// <summary>Etkin ekranların gerçek Windows koordinatlarını, mini harita çizimi için verir.</summary>
@@ -433,6 +455,13 @@ internal sealed class DisplayPilotController
             }
         }
         return File.Exists(durable) ? NativeTopologySnapshotCodec.Read(durable) : null;
+    }
+
+    private SavedNativeTopology? LoadConsole()
+    {
+        if (!File.Exists(ConsoleSnapshot)) return null;
+        try { return NativeTopologySnapshotCodec.Read(ConsoleSnapshot); }
+        catch (Exception ex) when (ex is IOException or InvalidDataException) { return null; }
     }
 
     private string CustomSnapshotPath(string name)

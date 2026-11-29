@@ -39,6 +39,7 @@ foreach ($entry in @(
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install-DisplayPilot.ps1') -Destination $entry.Directory
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'KULLANIM.md') -Destination $entry.Directory
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination $entry.Directory
     foreach ($name in @('DisplayPilot.App.exe', 'DisplayPilot.Recovery.exe')) {
         if (-not (Test-Path -LiteralPath (Join-Path $entry.Directory $name) -PathType Leaf))
         { throw "Paket eksik: $name" }
